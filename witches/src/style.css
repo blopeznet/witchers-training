@@ -1,0 +1,173 @@
+:root {
+  font-family: 'Press Start 2P', ui-monospace, monospace;
+  color: #2b1650;
+  background: #241440;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at 50% 30%, #4a2a5e, #170c28 75%) fixed;
+}
+
+main {
+  /* La hoja que sale y la que entra comparten celda. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  perspective: 1800px;
+  overflow: clip;
+  min-height: 100dvh;
+  padding: 14px;
+}
+
+/* Cada pantalla es una página del libro. El ancho se limita también por la altura. */
+.screen {
+  grid-area: 1 / 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(960px, 100%, max(360px, (100dvh - 300px) * 16 / 9));
+  padding: 18px 16px 18px 24px;
+  background:
+    /* sombra del lomo */
+    linear-gradient(90deg, #5a341866, #5a341800 36px),
+    /* manchas del pergamino */
+    radial-gradient(circle at 85% 12%, #b9854033, #b9854000 30%),
+    radial-gradient(circle at 15% 88%, #b9854040, #b9854000 34%),
+    radial-gradient(ellipse at center, #fdf1d3 45%, #e8cd97);
+  border-radius: 4px 12px 12px 4px;
+  /* canto de las hojas y tapa de cuero */
+  box-shadow:
+    inset 0 0 40px #8a5a2455,
+    3px 0 0 #e9d3a4,
+    4px 0 0 #a98a57,
+    6px 0 0 #f3e2ba,
+    0 0 0 8px #6b2f3f,
+    0 0 0 10px #d4a84b,
+    0 16px 40px 8px #000a;
+  text-align: center;
+  image-rendering: pixelated;
+}
+
+/* Orla dorada de la página. */
+.screen::before {
+  content: '';
+  position: absolute;
+  inset: 8px 8px 8px 14px;
+  border: 3px double #a9772f99;
+  pointer-events: none;
+}
+
+/* Lámina ilustrada: dibujo enmarcado sobre la página. */
+.plate {
+  position: relative;
+  margin: 0;
+  border: 3px solid #4a2c17;
+  outline: 2px solid #a9772f;
+  outline-offset: 3px;
+  box-shadow: 2px 4px 10px #4a2c1766;
+  background-size: cover;
+  background-position: center;
+}
+
+/* Bordes de tinta desvaída sobre el dibujo. */
+.plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 28px 6px #e8cd97cc,
+    inset 0 0 6px #4a2c17;
+  pointer-events: none;
+}
+
+.arcade,
+.book {
+  --cover: #8b2f45;
+  position: relative;
+  border: 2px solid #2b1208;
+  border-radius: 3px 8px 8px 3px;
+  background:
+    /* lomo con filete dorado */
+    linear-gradient(90deg, #0006 0 8px, #e8c36a 8px 10px, #0000 10px),
+    var(--cover);
+  /* canto de las hojas y contraportada */
+  box-shadow:
+    inset 0 0 0 3px #0000,
+    inset 0 0 0 5px #e8c36a99,
+    3px 3px 0 #f6e7c1,
+    4px 4px 0 #b89a62,
+    6px 6px 0 var(--cover),
+    6px 9px 10px #0007;
+  font: inherit;
+  color: #fff;
+  text-shadow: 2px 2px 0 #0008;
+  cursor: pointer;
+  animation: float-book 2.6s ease-in-out infinite;
+  transition: transform 0.15s;
+}
+
+.arcade {
+  padding: 14px 22px 14px 28px;
+  font-size: 14px;
+}
+
+.arcade:hover,
+.book:hover {
+  filter: brightness(1.12);
+}
+
+.arcade:active,
+.book:active {
+  animation: none;
+  transform: translate(3px, 3px);
+}
+
+@keyframes float-book {
+  50% {
+    transform: translateY(-5px) rotate(-1.5deg);
+  }
+}
+
+/* Pasar página: la hoja que sale gira sobre el lomo y descubre la siguiente. */
+.leaf-leave-active {
+  z-index: 2;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 0.9s cubic-bezier(0.5, 0, 0.4, 1),
+    filter 0.9s;
+}
+
+.leaf-leave-to {
+  transform: rotateY(-115deg);
+  filter: brightness(0.6);
+}
+
+.leaf-enter-active {
+  transition: filter 0.9s;
+}
+
+.leaf-enter-from {
+  filter: brightness(0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade,
+  .book {
+    animation: none;
+  }
+
+  .leaf-leave-active,
+  .leaf-enter-active {
+    transition: none;
+  }
+}
