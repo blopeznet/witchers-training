@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { messages } from '../game/i18n'
 import { ROMAN } from '../game/levels'
 import { createQuestionDeck } from '../game/questions'
 import { SPRITES, spriteStyle } from '../game/sprites'
@@ -39,10 +40,10 @@ function formatTime(total) {
 const message = computed(() => {
   if (picked.value === null) return ''
   if (picked.value !== question.value.answer) {
-    const what = picked.value === TIMEOUT ? '¡Tiempo!' : '¡Puf!'
-    return `${what} Era ${question.value.answer}. ¡Tú puedes!`
+    const what = picked.value === TIMEOUT ? messages().timeUp : messages().poof
+    return messages().wrong(what, question.value.answer)
   }
-  return combo.value >= 3 ? `¡Combo x${combo.value}!` : '¡Genial!'
+  return combo.value >= 3 ? messages().combo(combo.value) : messages().great
 })
 
 let clock = 0
@@ -130,17 +131,17 @@ onBeforeUnmount(() => {
 <template>
   <section class="screen level">
     <header class="hud">
-      <p class="chapter">Capítulo {{ ROMAN[level.number - 1] }} · Tablas del {{ level.tables.join(', ') }}</p>
+      <p class="chapter">{{ messages().chapter }} {{ ROMAN[level.number - 1] }} · {{ messages().tables }} {{ level.tables.join(', ') }}</p>
       <div class="stats">
-        <span class="hearts" :aria-label="`${hearts} corazones`">
+        <span class="hearts" :aria-label="`${hearts} ${messages().hearts}`">
           <Sprite
             v-for="i in MAX_HEARTS"
             :key="i"
             :sprite="i <= hearts ? SPRITES.heart : SPRITES.heartEmpty"
           />
         </span>
-        <span>Puntos <b>{{ score }}</b></span>
-        <span>Piso <b>{{ floors }}/{{ GOAL }}</b></span>
+        <span>{{ messages().score }} <b>{{ score }}</b></span>
+        <span>{{ messages().floor }} <b>{{ floors }}/{{ GOAL }}</b></span>
         <span><b>{{ time }}</b></span>
       </div>
     </header>

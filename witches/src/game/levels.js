@@ -1,21 +1,21 @@
 // Los mundos salen en orden aleatorio en cada partida; el del arcoíris es siempre el último.
 // La dificultad depende de la posición en la partida, no del mundo.
-const world = (id, file, name) => ({ id, name, background: `${import.meta.env.BASE_URL}assets/backgrounds/${file}.jpeg` })
+const world = (id, file) => ({ id, background: `${import.meta.env.BASE_URL}assets/backgrounds/${file}.jpeg` })
 
 const WORLDS = [
-  world('forest', 'bg_level1_forest', 'El Bosque de las Hadas'),
-  world('candy', 'bg_level2_gummies', 'La Pradera de los Dulces'),
-  world('sea', 'bg_level3_sea', 'El Mar de Sirenas'),
-  world('crystal', 'bg_level4_mountains', 'Las Montañas de Cristal'),
-  world('clouds', 'bg_level5_cloud', 'El Castillo de las Nubes'),
-  world('swamp', 'bg_level6_swap', 'El Pantano de las Luciérnagas'),
-  world('desert', 'bg_level7_desert', 'El Desierto Estrellado'),
-  world('library', 'bg_level8_library', 'La Biblioteca Encantada'),
-  world('volcano', 'bg_level9_volcano', 'El Templo del Volcán'),
-  world('clocks', 'bg_level10_stars', 'La Ciudad de los Relojes'),
+  world('forest', 'bg_level1_forest'),
+  world('candy', 'bg_level2_gummies'),
+  world('sea', 'bg_level3_sea'),
+  world('crystal', 'bg_level4_mountains'),
+  world('clouds', 'bg_level5_cloud'),
+  world('swamp', 'bg_level6_swap'),
+  world('desert', 'bg_level7_desert'),
+  world('library', 'bg_level8_library'),
+  world('volcano', 'bg_level9_volcano'),
+  world('clocks', 'bg_level10_stars'),
 ]
 
-const FINAL = world('rainbow', 'bg_level11_final', 'El Camino del Arcoíris')
+const FINAL = world('rainbow', 'bg_level11_final')
 
 // tables: tablas que se preguntan · min: menor multiplicador · goal: pisos
 // limit: segundos por pregunta (0 = sin límite) · tricky: respuestas falsas muy parecidas

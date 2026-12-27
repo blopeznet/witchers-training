@@ -5,6 +5,7 @@
 Juego web para aprender las tablas de multiplicar. Hellen, Dawn y su conejo mágico construyen torres para volver a casa: cada acierto añade un piso y cada fallo hace explotar uno.
 
 - 11 reinos, en orden distinto en cada partida. El último es siempre el Camino del Arcoíris.
+- En español y en inglés.
 - Dificultad creciente: tablas más altas, torres más altas y menos tiempo.
 - Se puede instalar como aplicación y jugar sin conexión.
 

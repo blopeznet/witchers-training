@@ -1,4 +1,5 @@
 <script setup>
+import { messages } from '../game/i18n'
 import { SPRITES } from '../game/sprites'
 import Sprite from './Sprite.vue'
 
@@ -17,26 +18,26 @@ function formatTime(seconds) {
 
 <template>
   <section class="screen victory">
-    <h1>{{ level.number === total ? '¡De vuelta a casa!' : '¡Nivel superado!' }}</h1>
-    <p>{{ level.number }}/{{ total }} · {{ level.name }}</p>
+    <h1>{{ level.number === total ? messages().home : messages().cleared }}</h1>
+    <p>{{ level.number }}/{{ total }} · {{ messages().worlds[level.id] }}</p>
     <div class="plate cast" :style="{ backgroundImage: `url(${level.background})` }">
       <Sprite :sprite="SPRITES.hellen.cheering" />
       <Sprite :sprite="SPRITES.dawn.cheering" />
       <Sprite :sprite="SPRITES.bunny.cheering" />
     </div>
     <dl>
-      <dt>Tiempo</dt>
+      <dt>{{ messages().time }}</dt>
       <dd>{{ formatTime(stats.seconds) }}</dd>
-      <dt>Puntos</dt>
+      <dt>{{ messages().score }}</dt>
       <dd>{{ stats.score }}</dd>
-      <dt>Mejor combo</dt>
+      <dt>{{ messages().bestCombo }}</dt>
       <dd>x{{ stats.bestCombo }}</dd>
     </dl>
     <button v-if="level.number < total" class="arcade" type="button" @click="$emit('next')">
-      Siguiente reino
+      {{ messages().nextWorld }}
     </button>
-    <button v-else class="arcade" type="button" @click="$emit('again')">Nueva aventura</button>
-    <button class="arcade" type="button" @click="$emit('home')">Portada</button>
+    <button v-else class="arcade" type="button" @click="$emit('again')">{{ messages().newRun }}</button>
+    <button class="arcade" type="button" @click="$emit('home')">{{ messages().cover }}</button>
   </section>
 </template>
 

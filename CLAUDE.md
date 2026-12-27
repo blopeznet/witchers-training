@@ -17,7 +17,7 @@ No test runner or linter is configured. The repository root is the parent of `wi
 
 ## State of the project
 
-Specs (in Spanish): `AGENT_INSTRUCTIONS.md` (Level 1 tasks) and `Game Design Document - Witchers Training.md` (full game). UI text is Spanish.
+UI is in Spanish and English: every visible string goes in `witches/src/game/i18n.js`, in both languages.
 
 Implemented: splash and story, 11 levels, victory screen. Each run shuffles the 10 worlds and ends on the rainbow one. Not implemented: audio, persistence, share card.
 
@@ -34,14 +34,14 @@ Implemented: splash and story, 11 levels, victory screen. Each run shuffles the 
 
 ## Assets
 
-The paths in the spec do not match the files on disk. Use the real ones, under `witches/public/assets/` (served from `/assets/`):
+Assets are under `witches/public/assets/` (served from `/assets/`):
 
-| Spec name | Actual file |
+| Content | File |
 | --- | --- |
-| `sprites_characters.png` (Hellen, Dawn, magic rabbit; 4x4 grid) | `sprites/characters_main.png` |
-| `sprites_effects.png` (smoke, sparks, projectiles, extra poses) | `sprites/characters_extra_vfx.png` |
-| `sprites_tiles.png` (tower blocks, mushrooms, props, portals) | `sprites/tiles_and_props.png` |
-| `ui_pack.png` | `ui/ui_pack.png` |
-| `bg_forest.png` | `backgrounds/bg_level1_forest.jpeg` |
+| Characters (Hellen, Dawn, magic rabbit; 4x4 grid) | `sprites/characters_main.png` |
+| Effects (smoke, sparks, projectiles, extra poses) | `sprites/characters_extra_vfx.png` |
+| Tiles (tower blocks, mushrooms, props, portals) | `sprites/tiles_and_props.png` |
+| UI | `ui/ui_pack.png` |
+| Backgrounds, one per world | `backgrounds/bg_level*.jpeg` |
 
-The four PNG sheets are 1024x1024 with an alpha channel; the background is a 1344x756 JPEG.
+The four PNG sheets are 1024x1024 with an alpha channel; the backgrounds are JPEG.

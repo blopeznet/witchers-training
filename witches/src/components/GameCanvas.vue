@@ -1,6 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { createEffects } from '../game/effects'
+import { messages } from '../game/i18n'
 import { ROMAN } from '../game/levels'
 import { createScenery } from '../game/scenery'
 import { SHEETS, SPRITES } from '../game/sprites'
@@ -253,11 +254,13 @@ onBeforeUnmount(() => {
     <div class="plate">
       <canvas
         ref="canvas"
-        :aria-label="`Torre mágica: ${floors} de ${goal} pisos`"
+        :aria-label="messages().tower(floors, goal)"
         role="img"
       ></canvas>
     </div>
-    <figcaption>Lámina {{ ROMAN[level.number - 1] }} · {{ level.name }}</figcaption>
+    <figcaption>
+      {{ messages().plate }} {{ ROMAN[level.number - 1] }} · {{ messages().worlds[level.id] }}
+    </figcaption>
   </figure>
 </template>
 
