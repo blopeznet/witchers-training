@@ -19,18 +19,24 @@ No test runner or linter is configured. The repository root is the parent of `wi
 
 UI is in Spanish and English: every visible string goes in `witches/src/game/i18n.js`, in both languages.
 
-Implemented: splash and story, 11 levels, victory screen. Each run shuffles the 10 worlds and ends on the rainbow one. Not implemented: audio, persistence, share card.
+Implemented: splash and story, hub, 4 modes (towers, bridge, cauldron, chest) with 5 levels each, result screen with share image, settings, progress in `localStorage`. Not implemented: audio.
 
 ## Architecture (`witches/src/`)
 
-- `App.vue` switches between `SplashScreen`, `LevelScreen` and `VictoryScreen` with a ref and holds the run; no router or store.
-- `game/levels.js` lists the worlds and the difficulty stages (by position in the run, not by world).
+- `App.vue` switches screens with a ref (splash, hub, towers, play, result, settings); no router or store.
+- `components/modes/*.vue` are the four game modes. Each gets clock, score, combo and pausable timers from `composables/useSession.js` (use `after()`, not `setTimeout`, so the back-to-map confirmation pauses the game) and emits `clear` / `menu`. `GameHeader.vue` is their shared HUD.
+- `game/levels.js` holds the 5 difficulty levels of each mode and the 11 worlds. Worlds are dealt at random per visit and are independent of difficulty.
+- `SceneLayer.vue` puts the world scenery and spark bursts over a minigame; `game/fly.js` flies an element to a target.
+- `game/questions.js` generates all maths: tower deck (repeats a failed question 3 later), missing factor, potion, seal.
+- `game/progress.js` and `game/settings.js` persist to `localStorage` through `game/storage.js`; loaded data is validated.
+- `game/share.js` draws the 9:16 result image.
 - `vite.config.js` generates `sw.js` (offline PWA); `public/manifest.webmanifest` and `public/icons/` make it installable. Asset URLs are relative (`import.meta.env.BASE_URL`).
 - `game/scenery.js` draws each world's animated effects on the canvas, with no assets.
-- `LevelScreen.vue` owns the game state (floors, hearts, score, combo, timer, mood) and the DOM HUD. Hearts never cause a game over.
 - `GameCanvas.vue` only draws, from the props `level`, `floors`, `goal` and `mood` (`idle`, `casting`, `cheering`, `hurt`).
 - `game/sprites.js` holds every sheet crop as pixel boxes. The same boxes feed canvas `drawImage` and CSS backgrounds (`spriteStyle`). The sheets are already transparent.
-- `game/questions.js` builds questions and repeats a failed one 3 questions later.
+- UI is a book: use the shared classes in `style.css` (`.book` button, `.ribbon` navigation, `.note` text panel, `.title`) and the covers in `game/covers.js`; do not add new button styles.
+- Shared animations are in `styles/arcade-fx.css`. Everything new is CSS, JS or SVG: no extra image assets.
+- Hearts (towers only) never cause a game over.
 
 ## Assets
 

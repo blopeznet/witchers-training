@@ -1,0 +1,72 @@
+/* Animaciones reutilizables. */
+@keyframes shake {
+  25% {
+    transform: translateX(-6px) rotate(-5deg);
+  }
+  75% {
+    transform: translateX(6px) rotate(5deg);
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scaleY(1.04);
+  }
+}
+
+@keyframes hop {
+  40% {
+    transform: translateY(-22px);
+  }
+}
+
+@keyframes pop-up {
+  from {
+    transform: translate(-50%, 0) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -36px) scale(1.1);
+  }
+}
+
+.idle {
+  transform-origin: bottom;
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+.cheer {
+  animation: hop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+}
+
+.scared {
+  animation: shake 0.4s;
+}
+
+/* Minijuegos: ocupan todo el alto, en vertical. */
+.minigame {
+  justify-content: flex-start;
+  gap: 12px;
+  width: min(600px, 100%);
+  height: calc(100dvh - 28px);
+  min-height: 560px;
+}
+
+.minigame .stage {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.task {
+  margin: 0;
+  font-size: clamp(12px, 3.6vw, 18px);
+  line-height: 1.6;
+}

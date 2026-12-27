@@ -4,6 +4,7 @@ import { createEffects } from '../game/effects'
 import { messages } from '../game/i18n'
 import { ROMAN } from '../game/levels'
 import { createScenery } from '../game/scenery'
+import { calm } from '../game/settings'
 import { SHEETS, SPRITES } from '../game/sprites'
 
 const props = defineProps({
@@ -34,8 +35,6 @@ const effects = createEffects()
 const scenery = createScenery(props.level.id, (...args) =>
   effects.glow(canvas.value.getContext('2d'), ...args),
 )
-// Sin temblores, destellos ni fuegos artificiales si el sistema pide menos movimiento.
-const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 let landed = true
 let cast = false
 // Piso que acaba de explotar.
@@ -150,7 +149,7 @@ function render(now) {
 
   const since = (now - moodAt) / 900
   ctx.save()
-  if (!calm && props.mood === 'hurt' && since < 0.6) {
+  if (!calm.value && props.mood === 'hurt' && since < 0.6) {
     const force = 14 * (1 - since / 0.6)
     ctx.translate((Math.random() - 0.5) * force, (Math.random() - 0.5) * force)
   }
@@ -219,11 +218,11 @@ function render(now) {
   ctx.globalAlpha = 1
 
   scenery.front(ctx, now, WIDTH, HEIGHT)
-  effects.particles(ctx, now, WIDTH, HEIGHT, !calm && props.floors >= props.goal)
+  effects.particles(ctx, now, WIDTH, HEIGHT, !calm.value && props.floors >= props.goal)
   ctx.restore()
 
   // Destello de color al responder.
-  if (!calm && since < 0.35 && props.mood !== 'idle') {
+  if (!calm.value && since < 0.35 && props.mood !== 'idle') {
     ctx.globalAlpha = 0.35 * (1 - since / 0.35)
     ctx.fillStyle = props.mood === 'hurt' ? '#ff3860' : '#fff6c2'
     ctx.fillRect(0, 0, WIDTH, HEIGHT)

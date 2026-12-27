@@ -1,66 +1,92 @@
 <script setup>
 import { computed, ref } from 'vue'
-import LevelScreen from './components/LevelScreen.vue'
+import HubSelector from './components/HubSelector.vue'
+import LevelSelect from './components/LevelSelect.vue'
+import BridgeMode from './components/modes/BridgeMode.vue'
+import CauldronMode from './components/modes/CauldronMode.vue'
+import ChestMode from './components/modes/ChestMode.vue'
+import TowerMode from './components/modes/TowerMode.vue'
+import ResultModal from './components/ResultModal.vue'
+import SettingsScreen from './components/SettingsScreen.vue'
 import SplashScreen from './components/SplashScreen.vue'
-import VictoryScreen from './components/VictoryScreen.vue'
-import { createRun } from './game/levels'
+import { buildLevel, dealWorlds, WORLDS } from './game/levels'
+import { progress, record } from './game/progress'
+import { pick } from './game/questions'
 
-// splash | level | victory
+const VIEWS = { towers: TowerMode, bridge: BridgeMode, cauldron: CauldronMode, chest: ChestMode }
+
+// splash | hub | levels | settings | play | result
 const screen = ref('splash')
 // Página de la historia; -1 es la portada.
 const page = ref(-1)
-// Partida: los mundos en orden, el actual y las marcas acumuladas.
-const run = ref([])
-const index = ref(0)
-const stats = ref(null)
-const level = computed(() => run.value[index.value])
+const mode = ref('towers')
+const number = ref(1)
+// Mundo de cada nivel, sorteado al entrar en un modo.
+const worlds = ref(dealWorlds())
+const result = ref(null)
+// Cambia en cada navegación: así cada vista es una hoja nueva del libro.
+const visit = ref(0)
 
-// Cada vista y cada página de la historia es una hoja distinta: al cambiar, se pasa.
-const leaf = computed(() =>
-  screen.value === 'splash' ? `splash${page.value}` : `${screen.value}${index.value}`,
-)
+const level = computed(() => buildLevel(mode.value, number.value, worlds.value[number.value - 1]))
+const leaf = computed(() => (screen.value === 'splash' ? `splash${page.value}` : `${screen.value}${visit.value}`))
 
-function newRun() {
-  run.value = createRun()
-  index.value = 0
-  stats.value = { seconds: 0, score: 0, bestCombo: 0 }
-  screen.value = 'level'
+function go(name) {
+  visit.value++
+  screen.value = name
 }
 
-function nextLevel() {
-  index.value++
-  screen.value = 'level'
+function select(id) {
+  mode.value = id
+  worlds.value = dealWorlds()
+  go('levels')
 }
 
-function onClear(result) {
-  stats.value = {
-    seconds: stats.value.seconds + result.seconds,
-    score: stats.value.score + result.score,
-    bestCombo: Math.max(stats.value.bestCombo, result.bestCombo),
-  }
-  screen.value = 'victory'
+function play(n) {
+  number.value = n
+  go('play')
 }
 
-function goHome() {
-  page.value = -1
-  screen.value = 'splash'
+// Repetir estrena mundo; las preguntas ya salen nuevas.
+function repeat() {
+  const fresh = pick(WORLDS.filter((w) => !worlds.value.some((used) => used.id === w.id)))
+  worlds.value = worlds.value.map((w, i) => (i === number.value - 1 ? fresh : w))
+  go('play')
+}
+
+function onClear(value) {
+  result.value = value
+  record(mode.value, number.value, value)
+  go('result')
+}
+
+function enter() {
+  progress.storySeen = true
+  go('hub')
+}
+
+function cover(storyPage = -1) {
+  page.value = storyPage
+  go('splash')
 }
 </script>
 
 <template>
   <main>
     <Transition name="leaf">
-      <SplashScreen v-if="screen === 'splash'" :key="leaf" v-model:page="page" @start="newRun" />
-      <LevelScreen v-else-if="screen === 'level'" :key="leaf" :level="level" @clear="onClear" />
-      <VictoryScreen
+      <SplashScreen v-if="screen === 'splash'" :key="leaf" v-model:page="page" @start="enter" />
+      <HubSelector v-else-if="screen === 'hub'" :key="leaf" @select="select" @settings="go('settings')" @cover="cover()" />
+      <SettingsScreen v-else-if="screen === 'settings'" :key="leaf" @menu="go('hub')" @story="cover(0)" />
+      <LevelSelect v-else-if="screen === 'levels'" :key="leaf" :mode="mode" :worlds="worlds" @select="play" @menu="go('hub')" />
+      <component :is="VIEWS[mode]" v-else-if="screen === 'play'" :key="leaf" :level="level" @clear="onClear" @menu="go('hub')" />
+      <ResultModal
         v-else
         :key="leaf"
+        :mode="mode"
         :level="level"
-        :total="run.length"
-        :stats="stats"
-        @next="nextLevel"
-        @again="newRun"
-        @home="goHome"
+        :result="result"
+        @repeat="repeat"
+        @next="play(number + 1)"
+        @menu="go('hub')"
       />
     </Transition>
   </main>

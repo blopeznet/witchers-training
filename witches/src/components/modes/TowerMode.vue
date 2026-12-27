@@ -1,41 +1,39 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { messages } from '../game/i18n'
-import { ROMAN } from '../game/levels'
-import { createQuestionDeck } from '../game/questions'
-import { SPRITES, spriteStyle } from '../game/sprites'
-import GameCanvas from './GameCanvas.vue'
-import Sprite from './Sprite.vue'
+import { formatTime, useSession } from '../../composables/useSession'
+import { COVERS } from '../../game/covers'
+import { messages } from '../../game/i18n'
+import { ROMAN } from '../../game/levels'
+import { createQuestionDeck } from '../../game/questions'
+import { settings } from '../../game/settings'
+import { SPRITES, spriteStyle } from '../../game/sprites'
+import GameCanvas from '../GameCanvas.vue'
+import GameHeader from '../GameHeader.vue'
+import Sprite from '../Sprite.vue'
 
 const props = defineProps({ level: { type: Object, required: true } })
-const emit = defineEmits(['clear'])
+const emit = defineEmits(['clear', 'menu'])
 
 const TIMEOUT = -1
 const MIN_LIMIT = 6
 const MAX_HEARTS = 3
 const PENALTY_SECONDS = 5
 const FEEDBACK_MS = 1200
-const COVERS = ['#b8416b', '#3f7d4e', '#b7791f', '#356a9c']
+const DOUBLE_EVERY = 5
 
 const GOAL = props.level.goal
+const timed = props.level.limit > 0 && settings.timer
+const { paused, seconds, score, combo, done, popup, after, hit, miss, finish } = useSession()
 const deck = createQuestionDeck(props.level)
 const question = ref(deck.next())
 const floors = ref(0)
 const hearts = ref(MAX_HEARTS)
-const score = ref(0)
-const combo = ref(0)
-const bestCombo = ref(0)
-const seconds = ref(0)
 const mood = ref('idle')
 const picked = ref(null)
+const doubled = ref(false)
 const limit = ref(0)
 const asked = ref(0)
-
-const time = computed(() => formatTime(seconds.value))
-
-function formatTime(total) {
-  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
-}
+let cancelDeadline = () => {}
 
 const message = computed(() => {
   if (picked.value === null) return ''
@@ -43,37 +41,35 @@ const message = computed(() => {
     const what = picked.value === TIMEOUT ? messages().timeUp : messages().poof
     return messages().wrong(what, question.value.answer)
   }
-  return combo.value >= 3 ? messages().combo(combo.value) : messages().great
+  if (doubled.value) return messages().doubleFloor
+  return props.level.combos && combo.value >= 3 ? messages().combo(combo.value) : messages().great
 })
-
-let clock = 0
-let pause = 0
-let deadline = 0
 
 // Cuanto más alta la torre, menos segundos: uno menos cada tres pisos.
 function startDeadline() {
   asked.value++
-  if (!props.level.limit) return
+  if (!timed) return
   limit.value = Math.max(MIN_LIMIT, props.level.limit - Math.floor(floors.value / 3))
-  deadline = setTimeout(() => answer(TIMEOUT), limit.value * 1000)
+  cancelDeadline = after(limit.value * 1000, () => answer(TIMEOUT))
 }
 
 function answer(option) {
-  if (picked.value !== null) return
+  if (picked.value !== null || paused.value) return
   picked.value = option
-  clearTimeout(deadline)
+  cancelDeadline()
 
   if (option === question.value.answer) {
-    floors.value++
-    combo.value++
-    bestCombo.value = Math.max(bestCombo.value, combo.value)
-    score.value += 100 * combo.value
+    const next = combo.value + 1
+    doubled.value = props.level.double === true && next % DOUBLE_EVERY === 0
+    hit(props.level.combos && next >= 3 ? messages().combo(next) : undefined)
+    floors.value = Math.min(GOAL, floors.value + (doubled.value ? 2 : 1))
     // Tres aciertos seguidos devuelven un corazón.
     if (combo.value % 3 === 0) hearts.value = Math.min(MAX_HEARTS, hearts.value + 1)
     mood.value = combo.value >= 3 ? 'cheering' : 'casting'
   } else {
     // Sin game over: se pierde combo, tiempo y como mucho los corazones.
-    combo.value = 0
+    miss()
+    doubled.value = false
     hearts.value = Math.max(0, hearts.value - 1)
     seconds.value += PENALTY_SECONDS
     // Explota el piso de arriba; la base no se pierde.
@@ -82,28 +78,22 @@ function answer(option) {
     mood.value = 'hurt'
   }
 
-  const done = floors.value >= GOAL
-  if (done) {
-    clearInterval(clock)
+  if (floors.value >= GOAL) {
     mood.value = 'cheering'
+    finish(emit, FEEDBACK_MS * 2)
+    return
   }
 
-  pause = setTimeout(
-    () => {
-      if (done) {
-        emit('clear', { seconds: seconds.value, score: score.value, bestCombo: bestCombo.value })
-        return
-      }
-      question.value = deck.next()
-      picked.value = null
-      mood.value = 'idle'
-      startDeadline()
-    },
-    done ? FEEDBACK_MS * 2 : FEEDBACK_MS,
-  )
+  after(FEEDBACK_MS, () => {
+    question.value = deck.next()
+    picked.value = null
+    mood.value = 'idle'
+    startDeadline()
+  })
 }
 
 function onKey(event) {
+  if (done.value) return
   const option = question.value.options[Number(event.key) - 1]
   if (option !== undefined) answer(option)
 }
@@ -115,36 +105,32 @@ function buttonClass(option) {
 }
 
 onMounted(() => {
-  clock = setInterval(() => seconds.value++, 1000)
   window.addEventListener('keydown', onKey)
   startDeadline()
 })
 
-onBeforeUnmount(() => {
-  clearInterval(clock)
-  clearTimeout(pause)
-  clearTimeout(deadline)
-  window.removeEventListener('keydown', onKey)
-})
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
   <section class="screen level">
-    <header class="hud">
-      <p class="chapter">{{ messages().chapter }} {{ ROMAN[level.number - 1] }} · {{ messages().tables }} {{ level.tables.join(', ') }}</p>
-      <div class="stats">
-        <span class="hearts" :aria-label="`${hearts} ${messages().hearts}`">
-          <Sprite
-            v-for="i in MAX_HEARTS"
-            :key="i"
-            :sprite="i <= hearts ? SPRITES.heart : SPRITES.heartEmpty"
-          />
-        </span>
-        <span>{{ messages().score }} <b>{{ score }}</b></span>
-        <span>{{ messages().floor }} <b>{{ floors }}/{{ GOAL }}</b></span>
-        <span><b>{{ time }}</b></span>
-      </div>
-    </header>
+    <GameHeader
+      v-model:paused="paused"
+      :popup="popup"
+      :title="`${messages().chapter} ${ROMAN[level.number - 1]} · ${messages().tables} ${level.label}`"
+      @menu="emit('menu')"
+    >
+      <span class="hearts" :aria-label="`${hearts} ${messages().hearts}`">
+        <Sprite
+          v-for="i in MAX_HEARTS"
+          :key="i"
+          :sprite="i <= hearts ? SPRITES.heart : SPRITES.heartEmpty"
+        />
+      </span>
+      <span>{{ messages().score }} <b>{{ score }}</b></span>
+      <span>{{ messages().floor }} <b>{{ floors }}/{{ GOAL }}</b></span>
+      <span><b>{{ formatTime(seconds) }}</b></span>
+    </GameHeader>
 
     <GameCanvas :level="level" :floors="floors" :goal="GOAL" :mood="mood" />
 
@@ -153,10 +139,10 @@ onBeforeUnmount(() => {
         {{ question.a }} × {{ question.b }} = ?
       </p>
       <span
-        v-if="level.limit"
+        v-if="timed"
         :key="asked"
         class="countdown"
-        :style="{ animationDuration: `${limit}s`, animationPlayState: picked === null ? 'running' : 'paused' }"
+        :style="{ animationDuration: `${limit}s`, animationPlayState: picked === null && !paused ? 'running' : 'paused' }"
       ></span>
       <p class="message" aria-live="polite">{{ message }}</p>
     </div>
@@ -168,7 +154,7 @@ onBeforeUnmount(() => {
         type="button"
         class="book"
         :class="buttonClass(option)"
-        :style="{ '--cover': COVERS[i], animationDelay: `${i * -0.6}s` }"
+        :style="{ '--cover': COVERS[i] }"
         @click="answer(option)"
       >
         {{ option }}
@@ -184,32 +170,6 @@ onBeforeUnmount(() => {
   /* Ocupa todo el alto: el lienzo se queda con lo que no usen HUD y respuestas. */
   width: min(600px, 100%);
   height: calc(100dvh - 28px);
-}
-
-.hud {
-  width: 100%;
-  padding: 0 6px 6px;
-  border-bottom: 3px double #a9772f;
-  font-family: Georgia, 'Times New Roman', serif;
-  color: #4a2c17;
-}
-
-.chapter {
-  margin: 0 0 4px;
-  font-size: 13px;
-  font-style: italic;
-  letter-spacing: 0.08em;
-  color: #8a5a24;
-}
-
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: clamp(13px, 3.6vw, 17px);
-  font-variant: small-caps;
 }
 
 .hearts {
@@ -263,43 +223,5 @@ onBeforeUnmount(() => {
   inset: auto 0 2px;
   margin: 0;
   font-size: 9px;
-}
-
-.answers {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  width: min(340px, 100%);
-  padding-bottom: 6px;
-}
-
-.answers button {
-  min-height: 52px;
-  padding: 8px 4px 8px 14px;
-  font-size: clamp(14px, 3.5vw, 18px);
-}
-
-.answers .right {
-  animation: none;
-  transform: translateY(-8px) scale(1.12);
-  filter: drop-shadow(0 0 8px #ffd54a) brightness(1.2);
-}
-
-.answers .wrong {
-  animation: shake 0.4s;
-  filter: grayscale(0.9);
-}
-
-.answers .dim {
-  opacity: 0.4;
-}
-
-@keyframes shake {
-  25% {
-    transform: translateX(-6px) rotate(-5deg);
-  }
-  75% {
-    transform: translateX(6px) rotate(5deg);
-  }
 }
 </style>

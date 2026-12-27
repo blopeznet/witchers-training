@@ -88,10 +88,13 @@ main {
   pointer-events: none;
 }
 
-.arcade,
+/* Sistema común: toda la app es un libro.
+   .book botón · .ribbon navegación · .note hoja con texto · .title rótulo */
 .book {
   --cover: #8b2f45;
   position: relative;
+  min-height: 64px;
+  padding: 14px 16px 14px 24px;
   border: 2px solid #2b1208;
   border-radius: 3px 8px 8px 3px;
   background:
@@ -107,33 +110,127 @@ main {
     6px 6px 0 var(--cover),
     6px 9px 10px #0007;
   font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
   color: #fff;
   text-shadow: 2px 2px 0 #0008;
+  touch-action: manipulation;
   cursor: pointer;
-  animation: float-book 2.6s ease-in-out infinite;
   transition: transform 0.15s;
 }
 
-.arcade {
-  padding: 14px 22px 14px 28px;
-  font-size: 14px;
-}
-
-.arcade:hover,
 .book:hover {
   filter: brightness(1.12);
 }
 
-.arcade:active,
 .book:active {
-  animation: none;
   transform: translate(3px, 3px);
 }
 
-@keyframes float-book {
-  50% {
-    transform: translateY(-5px) rotate(-1.5deg);
+/* Libro cerrado con llave u opción sin elegir. */
+.book:disabled {
+  filter: grayscale(1) brightness(0.8);
+  cursor: default;
+}
+
+.book[aria-pressed='false'] {
+  background: #fbeacb;
+  color: var(--cover);
+  text-shadow: none;
+}
+
+/* Los libros se reparten al cambiar de pregunta. */
+.dealt {
+  animation: deal 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(-10deg) scale(0.7);
   }
+}
+
+.wide {
+  width: min(420px, 100%);
+}
+
+/* Respuestas: la misma estantería de 2×2 en torres y puente. */
+.answers {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px 18px;
+  width: min(420px, 100%);
+  padding-bottom: 6px;
+}
+
+.answers .book {
+  min-height: 72px;
+  font-size: clamp(24px, 7vw, 30px);
+}
+
+.answers .right {
+  animation: none;
+  transform: translateY(-6px) scale(1.06);
+  filter: drop-shadow(0 0 8px #ffd54a) brightness(1.2);
+}
+
+.answers .wrong {
+  animation: shake 0.4s;
+  filter: grayscale(0.9);
+}
+
+.answers .dim {
+  opacity: 0.4;
+}
+
+/* Marcapáginas de tela que cuelga del borde de la hoja. */
+.ribbon {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 58px;
+  height: 76px;
+  margin-top: -18px;
+  padding: 0 0 10px;
+  border: 0;
+  background: linear-gradient(90deg, #0004, #0000 30% 70%, #0004), #8b2f45;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  font: inherit;
+  font-size: 32px;
+  line-height: 1;
+  color: #fdf1d3;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.ribbon:hover {
+  filter: brightness(1.15);
+}
+
+/* Cabecera de página: marcapáginas y título. */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: clamp(14px, 4.5vw, 22px);
+  line-height: 1.5;
+  color: #8b2f45;
+}
+
+.note {
+  margin: 0;
+  padding: 18px 20px;
+  background: #fbeacb;
+  border: 3px double #a9772f;
+  font-size: 11px;
+  line-height: 1.8;
 }
 
 /* Pasar página: la hoja que sale gira sobre el lomo y descubre la siguiente. */
@@ -160,14 +257,18 @@ main {
   filter: brightness(0.55);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .arcade,
-  .book {
-    animation: none;
-  }
+/* Ajuste "Efectos" apagado (por defecto, si el sistema pide menos movimiento). */
+.calm *:not(.countdown),
+.calm *::before {
+  animation: none !important;
+}
 
-  .leaf-leave-active,
-  .leaf-enter-active {
-    transition: none;
-  }
+.calm .leaf-leave-active,
+.calm .leaf-enter-active {
+  transition: none;
+}
+
+/* Sin animación el rótulo flotante se quedaría fijo. */
+.calm .pop {
+  display: none;
 }
