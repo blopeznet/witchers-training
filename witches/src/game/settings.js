@@ -9,6 +9,9 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 export const settings = reactive({
   // Límite de tiempo por pregunta en las torres.
   timer: saved?.timer !== false,
+  // Modo Cuento: las actividades no enseñan reloj.
+  story: saved?.story !== false,
+  sound: saved?.sound !== false,
   // Temblores, destellos y animaciones decorativas.
   effects: typeof saved?.effects === 'boolean' ? saved.effects : !reduced,
 })

@@ -118,3 +118,49 @@ export function createSeal(used, tables) {
   const bad = shuffle(all.filter((v) => v % n !== 0)).slice(0, 9 - hits)
   return { n, hits, gems: shuffle([...good, ...bad]) }
 }
+
+// Balanza: una operación y tres pociones, solo una con el mismo valor.
+export function getBalancePair(used, tables) {
+  let a, b
+  do {
+    a = pick(tables)
+    b = between(2, 10)
+  } while (used.has(`${a}x${b}`))
+  used.add(`${a}x${b}`)
+  const value = a * b
+  // La misma cuenta del revés u otra pareja que dé igual.
+  const equal = []
+  for (let x = 2; x <= 10; x++) if (value % x === 0 && value / x >= 2 && value / x <= 10 && x !== a) equal.push([x, value / x])
+  const right = equal.length ? pick(equal) : [b, a]
+  const options = [right]
+  const values = new Set([value])
+  while (options.length < 3) {
+    const other = [between(2, 10), between(2, 10)]
+    const result = other[0] * other[1]
+    if (values.has(result) || Math.abs(result - value) > 25) continue
+    values.add(result)
+    options.push(other)
+  }
+  return { a, b, value, options: shuffle(options).map(([x, y]) => ({ a: x, b: y, value: x * y })) }
+}
+
+const threeOf = (answer, options) => shuffle([answer, ...options.filter((v) => v !== answer).slice(0, 2)])
+
+// Pergamino: cuatro operaciones de una tabla y una con un error típico. forced: fallo que vuelve.
+export function getFakeEquation(tables, forced) {
+  const a = forced?.a ?? pick(tables)
+  const others = shuffle([2, 3, 4, 5, 6, 7, 8, 9, 10].filter((n) => n !== forced?.b))
+  const b = forced?.b ?? others.pop()
+  const answer = a * b
+  const typical = [a * (b + 1), a * (b - 1), answer + 10, answer - 10, answer + 2].filter((v) => v > 0 && v !== answer)
+  const shown = pick(typical)
+  const rows = others.slice(0, 3).map((n) => ({ a, b: n, shown: a * n }))
+  return {
+    a,
+    b,
+    answer,
+    rows: shuffle([...rows, { a, b, shown }]),
+    // La respuesta y dos falsas.
+    options: threeOf(answer, fourOptions(answer, [answer + a, answer - a, answer + 1, answer - 1, answer + 10])),
+  }
+}

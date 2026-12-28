@@ -1,5 +1,6 @@
 // Lo común a una partida: reloj, puntos, combo, fallos y esperas que se detienen en pausa.
 import { onBeforeUnmount, ref } from 'vue'
+import { sfx } from '../game/sfx'
 
 const TICK = 100
 
@@ -42,22 +43,26 @@ export function useSession() {
     const points = 100 * combo.value
     score.value += points
     popup.value = { id: score.value, text: label ?? `+${points}!` }
+    sfx.correct()
   }
 
   function miss() {
     combo.value = 0
     mistakes.value++
+    sfx.error()
   }
 
   // Para el reloj y, tras la celebración, entrega el resultado.
-  function finish(emit, delay = 1800) {
+  function finish(emit, delay = 1800, stars = mistakes.value === 0 ? 3 : mistakes.value <= 2 ? 2 : 1) {
     done.value = true
+    // Tras el sonido del último acierto.
+    after(500, sfx.levelClear)
     after(delay, () =>
       emit('clear', {
         seconds: seconds.value,
         score: score.value,
         bestCombo: bestCombo.value,
-        stars: mistakes.value === 0 ? 3 : mistakes.value <= 2 ? 2 : 1,
+        stars,
       }),
     )
   }

@@ -10,7 +10,9 @@ export function load(key) {
 export function save(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
+    return true
   } catch {
     // Sin almacenamiento, vale solo para esta visita.
+    return false
   }
 }

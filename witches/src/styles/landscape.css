@@ -1,0 +1,294 @@
+/* Tumbado y con poco alto (móvil girado): la página se reparte en columnas.
+   Se carga la última y con `main` delante para ganar a los estilos de cada vista. */
+@media (orientation: landscape) and (max-height: 600px) {
+  main {
+    padding: 10px 14px;
+    align-content: center;
+  }
+
+  main .ribbon {
+    width: 46px;
+    height: 58px;
+    font-size: 24px;
+  }
+
+  main .hud .title {
+    font-size: 10px;
+  }
+
+  main .hud .stats {
+    gap: 4px 8px;
+    font-size: 9px;
+  }
+
+  /* Juegos: el escenario a la izquierda; marcador y respuestas a la derecha. */
+  main .screen.level,
+  main .screen.minigame {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto) 1fr;
+    justify-items: center;
+    column-gap: 18px;
+    row-gap: 8px;
+    width: min(960px, 100%);
+    height: auto;
+    min-height: calc(100dvh - 20px);
+  }
+
+  main .screen.level > *,
+  main .screen.minigame > * {
+    grid-column: 2;
+  }
+
+  main .screen.level > .illustration,
+  main .screen.minigame > .stage {
+    grid-area: 1 / 1 / -1 / 2;
+    align-self: stretch;
+  }
+
+  /* El aviso de volver al mapa sigue tapando la página entera. */
+  main .screen > .confirm {
+    grid-column: 1 / -1;
+  }
+
+  main .level .prompt {
+    padding: 6px 0 12px;
+  }
+
+  main .answers {
+    row-gap: 12px;
+  }
+
+  main .answers .book {
+    min-height: 54px;
+    padding-block: 6px;
+    font-size: 22px;
+  }
+
+  main .screen .gem {
+    min-height: 66px;
+  }
+
+  main .screen .pot {
+    width: 110px;
+  }
+
+  main .screen .star {
+    width: 56px;
+    height: 56px;
+    margin: -28px 0 0 -28px;
+    font-size: 13px;
+  }
+
+  main .screen .help,
+  main .screen .check {
+    height: 96px;
+    gap: 6px;
+  }
+
+  main .minigame .task {
+    font-size: 11px;
+  }
+
+  main .screen .potion {
+    gap: 2px;
+    min-height: 56px;
+    padding-block: 4px;
+  }
+
+  main .screen .parchment {
+    gap: 4px;
+    padding-block: 6px;
+  }
+
+  main .screen .parchment button {
+    min-height: 34px;
+  }
+
+  main .screen .potion .sprite {
+    width: 24px;
+  }
+
+  main .screen .weigh {
+    width: min(260px, 92%);
+  }
+
+  /* Foto: el lienzo a la izquierda y las herramientas a la derecha. */
+  main .screen.editor {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    column-gap: 18px;
+    width: min(900px, 100%);
+  }
+
+  main .screen.editor > .bar {
+    grid-column: 1 / -1;
+  }
+
+  main .screen.editor > .stage {
+    width: min(100dvh - 130px, 44vw);
+  }
+
+  /* Perfil: dos columnas. */
+  main .screen.profile {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    width: min(900px, 100%);
+  }
+
+  main .screen.profile > .bar {
+    grid-column: 1 / -1;
+  }
+
+  /* Portada e historia: lámina a la izquierda. */
+  main .screen.splash {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: center;
+    justify-items: center;
+    column-gap: 22px;
+    width: min(960px, 100%);
+    min-height: calc(100dvh - 20px);
+  }
+
+  main .screen.splash > * {
+    grid-column: 2;
+  }
+
+  main .screen.splash > .art {
+    grid-area: 1 / 1 / span 3 / 2;
+    align-self: stretch;
+    min-height: 0;
+  }
+
+  main .screen.splash > .title {
+    font-size: clamp(20px, 3.8vw, 40px);
+  }
+
+  main .screen .languages {
+    gap: 12px;
+  }
+
+  main .screen .languages .book {
+    padding-inline: 14px 8px;
+    font-size: 13px;
+  }
+
+  /* Mapa, niveles y resultado: dos columnas. */
+  main .screen.levels,
+  main .screen.result {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: center;
+    justify-items: center;
+    column-gap: 22px;
+    width: min(960px, 100%);
+  }
+
+  main .levels > .bar {
+    grid-column: 1 / -1;
+  }
+
+  main .screen.levels {
+    row-gap: 10px;
+  }
+
+  main .screen.hub {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    width: min(960px, 100%);
+  }
+
+  main .screen .entry {
+    min-height: 68px;
+    padding-block: 8px;
+  }
+
+  main .screen .entry img {
+    width: 46px;
+    height: 46px;
+  }
+
+  main .screen.result > * {
+    grid-column: 2;
+  }
+
+  main .screen.result > .title,
+  main .screen.result > p,
+  main .screen.result > .cast {
+    grid-column: 1;
+  }
+
+  main .screen.result > .title {
+    grid-row: 1;
+  }
+
+  main .screen.result > p:not(.stars) {
+    grid-row: 2;
+  }
+
+  main .screen.result > .stars {
+    grid-row: 3;
+  }
+
+  main .screen.result > .cast {
+    grid-row: 4 / span 2;
+  }
+
+  main .screen.result > .note {
+    grid-row: 1 / span 3;
+  }
+
+  main .screen.result > .share {
+    grid-row: 4;
+  }
+
+  main .screen.result > .actions {
+    grid-row: 5;
+  }
+
+  main .screen.result {
+    row-gap: 10px;
+  }
+
+  /* La pegatina nueva ocupa el sitio de la lámina, para que se vea sin desplazar. */
+  main .screen.result > .prize {
+    grid-column: 1;
+    grid-row: 4 / span 2;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  main .screen.result > .prize + .cast {
+    display: none;
+  }
+
+  main .screen.result .prize div {
+    padding-top: 0;
+  }
+
+  main .screen.result .prize div .sprite {
+    height: 44px;
+  }
+
+  main .screen.result .book {
+    min-height: 48px;
+    padding-block: 8px;
+    font-size: 11px;
+  }
+
+  main .screen.result .actions {
+    gap: 12px;
+  }
+
+  main .screen.result > .cast {
+    padding-block: 12px 8px;
+  }
+
+  main .screen.result .cast .sprite {
+    width: 64px;
+  }
+}

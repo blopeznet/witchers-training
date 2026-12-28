@@ -43,8 +43,13 @@ export async function shareResult({ background, title, stars, lines }) {
     ctx.drawImage(sheet, x, y, w, h, 90 + i * 320, 1660 - h * 1.6, w * 1.6, h * 1.6)
   })
 
+  await shareCanvas(canvas, 'witchers-training.png')
+}
+
+// Comparte el lienzo como imagen; si el navegador no puede, la descarga.
+export async function shareCanvas(canvas, name) {
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
-  const file = new File([blob], 'witchers-training.png', { type: 'image/png' })
+  const file = new File([blob], name, { type: 'image/png' })
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: messages().shareTitle })

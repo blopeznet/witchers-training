@@ -1,4 +1,6 @@
 <script setup>
+import { watch } from 'vue'
+import { backInGame } from '../game/backButton'
 import { messages } from '../game/i18n'
 
 defineProps({
@@ -8,6 +10,7 @@ defineProps({
 // Con la confirmación abierta, la partida queda en pausa.
 const paused = defineModel('paused', { type: Boolean, required: true })
 defineEmits(['menu'])
+watch(backInGame, () => (paused.value = !paused.value))
 </script>
 
 <template>

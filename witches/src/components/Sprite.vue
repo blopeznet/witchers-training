@@ -11,5 +11,6 @@ defineProps({ sprite: { type: Object, required: true } })
 <style scoped>
 .sprite {
   display: inline-block;
+  filter: var(--tint, none);
 }
 </style>

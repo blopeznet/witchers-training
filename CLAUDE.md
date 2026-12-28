@@ -19,16 +19,20 @@ No test runner or linter is configured. The repository root is the parent of `wi
 
 UI is in Spanish and English: every visible string goes in `witches/src/game/i18n.js`, in both languages.
 
-Implemented: splash and story, hub, 4 modes (towers, bridge, cauldron, chest) with 5 levels each, result screen with share image, settings, progress in `localStorage`. Not implemented: audio.
+Implemented: splash and story, hub, 8 games (4 modes in `components/modes`, 4 activities in `components/activities`) with 5 levels each, sticker album, local profiles with a photo editor, result screen with share image, settings, progress in `localStorage`. Sound effects are synthesised in `game/sfx.js` (no audio files; setting `sound`). No music.
 
 ## Architecture (`witches/src/`)
 
 - `App.vue` switches screens with a ref (splash, hub, towers, play, result, settings); no router or store.
-- `components/modes/*.vue` are the four game modes. Each gets clock, score, combo and pausable timers from `composables/useSession.js` (use `after()`, not `setTimeout`, so the back-to-map confirmation pauses the game) and emits `clear` / `menu`. `GameHeader.vue` is their shared HUD.
+- `components/modes/*.vue` and `components/activities/*.vue` are the games. Each gets clock, score, combo and pausable timers from `composables/useSession.js` (use `after()`, not `setTimeout`, so the back-to-map confirmation pauses the game) and emits `clear` / `menu`. `GameHeader.vue` is their shared HUD.
 - `game/levels.js` holds the 5 difficulty levels of each mode and the 11 worlds. Worlds are dealt at random per visit and are independent of difficulty.
 - `SceneLayer.vue` puts the world scenery and spark bursts over a minigame; `game/fly.js` flies an element to a target.
 - `game/questions.js` generates all maths: tower deck (repeats a failed question 3 later), missing factor, potion, seal.
-- `game/progress.js` and `game/settings.js` persist to `localStorage` through `game/storage.js`; loaded data is validated.
+- `game/progress.js` and `game/settings.js` persist to `localStorage` through `game/storage.js`; loaded data is validated. Progress also holds `stickers`, `missedOps` and `dailyStamp`; setting `story` (default on) hides the clock in the activities.
+- `game/profiles.js`: local profiles (name, photo), one progress key each (`p1` keeps `witchers-progress`). Photos never leave the device.
+- `game/stickers.js`: sticker catalogue and unlock rules (`rewards`, called from `App.vue` before `record`).
+- `HintBox.vue` is the shared multiplication hint.
+- `game/backButton.js` maps the phone's back button to screen depth (`DEPTH` in `App.vue`): add new screens there. App version is in `game/version.js`.
 - `game/share.js` draws the 9:16 result image.
 - `vite.config.js` generates `sw.js` (offline PWA); `public/manifest.webmanifest` and `public/icons/` make it installable. Asset URLs are relative (`import.meta.env.BASE_URL`).
 - `game/scenery.js` draws each world's animated effects on the canvas, with no assets.

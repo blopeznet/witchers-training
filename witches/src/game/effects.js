@@ -18,9 +18,11 @@ export function createEffects() {
       tile.width = tile.height = 64
       const ctx = tile.getContext('2d')
       const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32)
-      gradient.addColorStop(0, color)
-      gradient.addColorStop(0.3, `${color}88`)
-      gradient.addColorStop(1, `${color}00`)
+      // #abc → #aabbcc: el alfa se añade detrás.
+      const hex = color.length === 4 ? color.replace(/[^#]/g, '$&$&') : color
+      gradient.addColorStop(0, hex)
+      gradient.addColorStop(0.3, `${hex}88`)
+      gradient.addColorStop(1, `${hex}00`)
       ctx.fillStyle = gradient
       ctx.fillRect(0, 0, 64, 64)
       glows[color] = tile

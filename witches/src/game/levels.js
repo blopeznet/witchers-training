@@ -56,6 +56,38 @@ export const LEVELS = {
     { tables: [6, 7, 8, 9], goal: 4 },
     { tables: [3, 4, 5, 6, 7, 8, 9], label: '3–9', goal: 5 },
   ],
+  // count: estrellas · match: se pide «tabla × n» salteado en vez de ir de menor a mayor
+  constellations: [
+    { tables: [2, 5, 10], count: 6 },
+    { tables: [3, 4], count: 6, match: true },
+    { tables: [4, 6], count: 7 },
+    { tables: [7, 8], count: 8, match: true },
+    { tables: [3, 4, 5, 6, 7, 8, 9], label: '3–9', count: 8, match: true },
+  ],
+  // goal: rondas
+  balance: [
+    { tables: [2, 5, 10], goal: 5 },
+    { tables: [2, 3, 4], goal: 5 },
+    { tables: [3, 4, 6], goal: 5 },
+    { tables: [6, 7, 8], goal: 5 },
+    { tables: [3, 4, 5, 6, 7, 8, 9], label: '3–9', goal: 5 },
+  ],
+  // goal: pergaminos
+  scroll: [
+    { tables: [2, 5, 10], goal: 4 },
+    { tables: [3, 4], goal: 4 },
+    { tables: [4, 6], goal: 5 },
+    { tables: [7, 8], goal: 5 },
+    { tables: [3, 4, 5, 6, 7, 8, 9], label: '3–9', goal: 5 },
+  ],
+  // goal: aciertos en Modo Cuento · fall: segundos de caída
+  express: [
+    { tables: [2, 5, 10], goal: 6, fall: 9 },
+    { tables: [3, 4], goal: 6, fall: 8 },
+    { tables: [4, 6], goal: 7, fall: 8 },
+    { tables: [7, 8], goal: 7, fall: 7 },
+    { tables: [3, 4, 5, 6, 7, 8, 9], label: '3–9', goal: 8, fall: 7 },
+  ],
 }
 
 export const MODES = Object.keys(LEVELS)

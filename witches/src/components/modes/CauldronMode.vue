@@ -5,6 +5,7 @@ import { fly } from '../../game/fly'
 import { COVERS } from '../../game/covers'
 import { messages } from '../../game/i18n'
 import { between, createPotion, MAX_DROPS, shuffle } from '../../game/questions'
+import { sfx } from '../../game/sfx'
 import { SPRITES } from '../../game/sprites'
 import { ROMAN } from '../../game/levels'
 import SceneLayer from '../SceneLayer.vue'
@@ -76,6 +77,7 @@ function restart(next) {
 function add(item, event) {
   if (paused.value || state.value || used.value.includes(item.id)) return
   fly(event.currentTarget, pot.value)
+  sfx.blockPlace()
   scene.value.burst(0.5, 1, { colors: ['#7df9a6', '#fff', '#ffd54a'], speed: 260 })
   used.value.push(item.id)
   value.value = item.apply(value.value)

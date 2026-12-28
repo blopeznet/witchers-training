@@ -1,9 +1,8 @@
 // Progreso del jugador: niveles abiertos y mejores marcas de cada modo. Se guarda en el navegador.
-import { reactive, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { LEVEL_COUNT, MODES } from './levels'
+import { profiles, progressKey, saveProfiles } from './profiles'
 import { load, save } from './storage'
-
-const KEY = 'witchers-progress'
 
 const number = (value) => (Number.isFinite(value) && value >= 0 ? value : 0)
 
@@ -24,14 +23,55 @@ const cleanMode = (data) => ({
   records: Array.from({ length: LEVEL_COUNT }, (_, i) => cleanRecord(data?.records?.[i])),
 })
 
+// Fallos por operación: { '4x3': 2 }
+const cleanMissed = (data) =>
+  Object.fromEntries(
+    Object.entries(data && typeof data === 'object' ? data : {}).filter(
+      ([op, times]) => /^\d+x\d+$/.test(op) && number(times) > 0,
+    ),
+  )
+
+const strings = (list) => (Array.isArray(list) ? [...new Set(list.filter((v) => typeof v === 'string'))] : [])
+
 const clean = (data) => ({
   storySeen: data?.storySeen === true,
+  stickers: strings(data?.stickers),
+  // Reinos con 3 estrellas y último día del cofre: cuentan para las pegatinas.
+  realms: strings(data?.realms),
+  chestDay: typeof data?.chestDay === 'string' ? data.chestDay : '',
+  missedOps: cleanMissed(data?.missedOps),
+  // Último día (AAAA-MM-DD) en que se completó un nivel.
+  dailyStamp: typeof data?.dailyStamp === 'string' ? data.dailyStamp : '',
   modes: Object.fromEntries(MODES.map((mode) => [mode, cleanMode(data?.modes?.[mode])])),
 })
 
-export const progress = reactive(clean(load(KEY)))
+export const progress = reactive(clean(load(progressKey(profiles.active))))
 
-watch(progress, () => save(KEY, progress), { deep: true })
+// El navegador no deja guardar (lleno o bloqueado): el mapa lo avisa.
+export const saveFailed = ref(false)
+
+watch(progress, () => (saveFailed.value = !save(progressKey(profiles.active), progress)), { deep: true })
+
+export function switchProfile(id) {
+  profiles.active = id
+  saveProfiles()
+  Object.assign(progress, clean(load(progressKey(id))))
+}
+
+export function removeProfile(id) {
+  if (profiles.list.length < 2) return
+  if (profiles.active === id) switchProfile(profiles.list.find((p) => p.id !== id).id)
+  profiles.list = profiles.list.filter((p) => p.id !== id)
+  saveProfiles()
+  localStorage.removeItem(progressKey(id))
+}
+
+// true si la pegatina es nueva.
+export function unlockSticker(id) {
+  if (progress.stickers.includes(id)) return false
+  progress.stickers.push(id)
+  return true
+}
 
 // Conserva lo mejor de cada marca, aunque venga de partidas distintas.
 function best(old, result) {
@@ -48,6 +88,13 @@ export function record(mode, level, result) {
   const saved = progress.modes[mode]
   saved.records[level - 1] = best(saved.records[level - 1], result)
   saved.unlocked = Math.min(LEVEL_COUNT, Math.max(saved.unlocked, level + 1))
+  // en-CA da AAAA-MM-DD en hora local.
+  progress.dailyStamp = new Date().toLocaleDateString('en-CA')
+}
+
+export function missOp(a, b) {
+  const op = `${a}x${b}`
+  progress.missedOps[op] = (progress.missedOps[op] ?? 0) + 1
 }
 
 export const resetProgress = () => Object.assign(progress, clean(null))

@@ -3,10 +3,11 @@ import { ref } from 'vue'
 import { LANGUAGES, locale, messages, setLocale } from '../game/i18n'
 import { resetProgress } from '../game/progress'
 import { settings } from '../game/settings'
+import { VERSION } from '../game/version'
 
 defineEmits(['menu', 'story'])
 
-const TOGGLES = ['timer', 'effects']
+const TOGGLES = ['sound', 'story', 'timer', 'effects']
 const confirming = ref(false)
 const erased = ref(false)
 
@@ -64,6 +65,7 @@ function erase() {
     </template>
     <button v-else class="book wide" type="button" @click="confirming = true">{{ messages().erase }}</button>
     <p aria-live="polite">{{ erased ? messages().erased : '' }}</p>
+    <p class="version">{{ messages().version }} {{ VERSION }}</p>
   </section>
 </template>
 
@@ -104,6 +106,11 @@ p {
   margin: 0;
   font-size: 10px;
   line-height: 1.8;
+}
+
+.version {
+  color: #6b4423;
+  font-size: 8px;
 }
 
 .row {
