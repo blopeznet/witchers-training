@@ -1,11 +1,10 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed } from 'vue'
 import { formatTime } from '../composables/useSession'
 import { messages } from '../game/i18n'
 import { LEVEL_COUNT } from '../game/levels'
 import { profile } from '../game/profiles'
 import { settings } from '../game/settings'
-import { sfx } from '../game/sfx'
 import { shareResult } from '../game/share'
 import { SPRITES } from '../game/sprites'
 import { findSticker } from '../game/stickers'
@@ -22,9 +21,6 @@ defineEmits(['repeat', 'next', 'menu', 'album'])
 const ACTIVITIES = ['constellations', 'balance', 'scroll', 'express']
 // En Modo Cuento las actividades no hablan de tiempos.
 const timed = computed(() => !ACTIVITIES.includes(props.mode) || !settings.story)
-onMounted(() => {
-  if (props.result.stickers?.length) sfx.sticker(0.3)
-})
 const name = computed(() => messages().worlds[props.level.id])
 const hasNext = computed(() => props.level.number < LEVEL_COUNT)
 const heading = computed(() => (props.mode === 'towers' && !hasNext.value ? messages().home : messages().cleared))

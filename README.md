@@ -53,7 +53,6 @@ Juego web de matemáticas para niñas y niños de unos 8 años, con forma de lib
 - 5 niveles de dificultad creciente en cada juego.
 - Preguntas y reinos al azar en cada partida: se puede rejugar todo lo que se quiera.
 - Estrellas, rachas y una imagen vertical para compartir el resultado.
-- Efectos de sonido sintetizados, que se apagan en Ajustes.
 - Modo Cuento (sin reloj) por defecto en las actividades, con pistas tras un fallo.
 - El progreso (niveles abiertos, estrellas, marcas y pegatinas) se guarda en el navegador.
 - Funciona en vertical y tumbado.

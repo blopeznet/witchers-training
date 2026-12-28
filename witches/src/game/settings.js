@@ -11,7 +11,6 @@ export const settings = reactive({
   timer: saved?.timer !== false,
   // Modo Cuento: las actividades no enseñan reloj.
   story: saved?.story !== false,
-  sound: saved?.sound !== false,
   // Temblores, destellos y animaciones decorativas.
   effects: typeof saved?.effects === 'boolean' ? saved.effects : !reduced,
 })

@@ -19,7 +19,7 @@ No test runner or linter is configured. The repository root is the parent of `wi
 
 UI is in Spanish and English: every visible string goes in `witches/src/game/i18n.js`, in both languages.
 
-Implemented: splash and story, hub, 8 games (4 modes in `components/modes`, 4 activities in `components/activities`) with 5 levels each, sticker album, local profiles with a photo editor, result screen with share image, settings, progress in `localStorage`. Sound effects are synthesised in `game/sfx.js` (no audio files; setting `sound`). No music.
+Implemented: splash and story, hub, 8 games (4 modes in `components/modes`, 4 activities in `components/activities`) with 5 levels each, sticker album, local profiles with a photo editor, result screen with share image, settings, progress in `localStorage`. Not implemented: audio (sound effects were removed: too heavy on phones).
 
 ## Architecture (`witches/src/`)
 

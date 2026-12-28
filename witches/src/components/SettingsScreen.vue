@@ -7,7 +7,7 @@ import { VERSION } from '../game/version'
 
 defineEmits(['menu', 'story'])
 
-const TOGGLES = ['sound', 'story', 'timer', 'effects']
+const TOGGLES = ['story', 'timer', 'effects']
 const confirming = ref(false)
 const erased = ref(false)
 

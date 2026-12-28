@@ -5,7 +5,6 @@ import { COVERS } from '../../game/covers'
 import { messages } from '../../game/i18n'
 import { ROMAN } from '../../game/levels'
 import { createQuestionDeck } from '../../game/questions'
-import { sfx } from '../../game/sfx'
 import { settings } from '../../game/settings'
 import { SPRITES, spriteStyle } from '../../game/sprites'
 import GameCanvas from '../GameCanvas.vue'
@@ -64,8 +63,6 @@ function answer(option) {
     doubled.value = props.level.double === true && next % DOUBLE_EVERY === 0
     hit(props.level.combos && next >= 3 ? messages().combo(next) : undefined)
     floors.value = Math.min(GOAL, floors.value + (doubled.value ? 2 : 1))
-    // Cuando el bloque toca la torre.
-    sfx.blockPlace(0.4)
     // Tres aciertos seguidos devuelven un corazón.
     if (combo.value % 3 === 0) hearts.value = Math.min(MAX_HEARTS, hearts.value + 1)
     mood.value = combo.value >= 3 ? 'cheering' : 'casting'
