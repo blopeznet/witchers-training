@@ -1,5 +1,5 @@
 <script setup>
-// Página común: marcador, consigna escrita (con traducción) y escenario.
+// Página común de Inglés y Medio: marcador, consigna escrita (con traducción) y escenario.
 import { computed, ref, watch } from 'vue'
 import { formatTime } from '../../composables/useSession'
 import { locale, messages } from '../../game/i18n'
@@ -12,7 +12,8 @@ const props = defineProps({
   mode: { type: String, required: true },
   level: { type: Object, required: true },
   quiz: { type: Object, required: true },
-  // Consigna en inglés y su traducción.
+  // Consigna, su idioma y, en Inglés, su traducción.
+  lang: { type: String, default: 'en' },
   say: { type: String, required: true },
   es: { type: String, default: '' },
 })
@@ -37,7 +38,7 @@ watch(solved, () => scene.value?.burst(0.5, 0.4, { count: 60, speed: 260 }))
     </GameHeader>
 
     <div aria-live="polite">
-      <p class="task" lang="en">{{ say }}</p>
+      <p class="task" :lang="lang">{{ say }}</p>
       <p v-if="translated && es" class="translation" lang="es">{{ es }}</p>
       <button v-else-if="locale === 'es' && es" type="button" class="ask" @click="asked = true">{{ messages().translate }}</button>
     </div>

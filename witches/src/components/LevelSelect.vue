@@ -14,7 +14,7 @@ defineEmits(['select', 'menu'])
 const levels = props.worlds.map((world, i) => buildLevel(props.mode, i + 1, world))
 
 function goal(level) {
-  if (subjectOf(props.mode) === 'english') return messages().rounds(level.goal)
+  if (subjectOf(props.mode) !== 'math') return messages().rounds(level.goal)
   if (props.mode === 'cauldron') return messages().upTo(level.max)
   return `${props.mode === 'chest' ? messages().multiples : messages().tables} ${level.label}`
 }

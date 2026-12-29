@@ -511,6 +511,7 @@ const SCENES = {
 // Los mundos nuevos toman el ambiente de uno parecido.
 const ALIAS = {
   redrocks: 'forest', aqueduct: 'desert', canyon: 'desert', river: 'swamp', castle: 'clouds',
+  gorge: 'swamp', meadow: 'forest', cliffs: 'desert', oakwood: 'forest', pond: 'swamp', peaks: 'crystal', keep: 'clouds', shore: 'sea',
   village: 'forest', bigben: 'clocks', london: 'rainbow', garden: 'forest', cloudshire: 'clouds',
 }
 

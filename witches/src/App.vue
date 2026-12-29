@@ -4,6 +4,7 @@ import ConstellationsActivity from './components/activities/ConstellationsActivi
 import ExpressCauldronActivity from './components/activities/ExpressCauldronActivity.vue'
 import GoblinScrollActivity from './components/activities/GoblinScrollActivity.vue'
 import PotionBalanceActivity from './components/activities/PotionBalanceActivity.vue'
+import ScienceGame from './components/science/ScienceGame.vue'
 import HubSelector from './components/HubSelector.vue'
 import LevelSelect from './components/LevelSelect.vue'
 import BridgeMode from './components/modes/BridgeMode.vue'
@@ -27,7 +28,7 @@ import SettingsScreen from './components/SettingsScreen.vue'
 import SplashScreen from './components/SplashScreen.vue'
 import StickerBookModal from './components/StickerBookModal.vue'
 import { backInGame, useBackButton } from './game/backButton'
-import { buildLevel, dealWorlds, subjectOf, WORLDS } from './game/levels'
+import { buildLevel, dealWorlds, SUBJECTS, subjectOf, WORLDS } from './game/levels'
 import { progress, record } from './game/progress'
 import { pick } from './game/questions'
 import { rewards } from './game/stickers'
@@ -49,6 +50,7 @@ const VIEWS = {
   sounds: SoundCauldron,
   family: FamilyTower,
   simon: SimonEcho,
+  ...Object.fromEntries(SUBJECTS.science.map((id) => [id, ScienceGame])),
 }
 
 // splash | worlds | hub | levels | settings | profile | photo | play | result
@@ -154,7 +156,7 @@ function visitSubject(id) {
       <PhotoEditor v-else-if="screen === 'photo'" :key="leaf" @back="go('profile')" />
       <SettingsScreen v-else-if="screen === 'settings'" :key="leaf" @menu="go('hub')" @story="cover(0)" />
       <LevelSelect v-else-if="screen === 'levels'" :key="leaf" :mode="mode" :worlds="worlds" @select="play" @menu="go('hub')" />
-      <component :is="VIEWS[mode]" v-else-if="screen === 'play'" :key="leaf" :level="level" @clear="onClear" @menu="go('hub')" />
+      <component :is="VIEWS[mode]" v-else-if="screen === 'play'" :key="leaf" :mode="mode" :level="level" @clear="onClear" @menu="go('hub')" />
       <ResultModal
         v-else
         :key="leaf"

@@ -88,9 +88,14 @@ const ENGLISH = [
   on('english', 'guardBunny', 'london', 776, 697, 212, 287),
 ]
 
+// Medio tiene álbum propio: mismas ilustraciones de la naturaleza, pero se ganan aparte.
+const FIELD = { animals: 'fauna', critters: 'wildlife', plants: 'flora', places: 'heritage' }
+const SCIENCE = NATURE.map((s) => ({ ...s, id: `sci-${s.id}`, name: s.id, category: FIELD[s.category] }))
+
 export const CATEGORIES = {
   math: ['hats', 'wands', 'bunnies', 'fairies', 'animals', 'critters', 'plants', 'places'],
   english: ['teatime', 'london'],
+  science: ['fauna', 'wildlife', 'flora', 'heritage'],
 }
 
 // 8 por tipo: las que faltan son versiones teñidas.
@@ -109,6 +114,7 @@ export const STICKERS = [
   tint('fairyRose', drawn('fairyTeal'), 160),
   ...NATURE,
   ...ENGLISH,
+  ...SCIENCE,
 ]
 
 export const stickersOf = (subject) => STICKERS.filter((s) => CATEGORIES[subject].includes(s.category))
@@ -138,6 +144,14 @@ const REALM = {
   london: 'bus',
   garden: 'robin',
   cloudshire: 'umbrella',
+  gorge: 'sci-river',
+  meadow: 'sci-windmill',
+  cliffs: 'sci-eagle',
+  oakwood: 'sci-oak',
+  pond: 'sci-frog',
+  peaks: 'sci-wolf',
+  keep: 'sci-castle',
+  shore: 'sci-trout',
 }
 
 // Entrega una al azar de las que falten: de una categoría o de una asignatura.
@@ -159,7 +173,7 @@ export function rewards(mode, level, result) {
 
   const subject = subjectOf(mode)
 
-  if (subject === 'english') {
+  if (subject !== 'math') {
     won.push(surprise(subject))
   } else if (mode === 'towers') {
     if (perfect) won.push(surprise('hats'))

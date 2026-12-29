@@ -20,6 +20,11 @@ const STORIES = {
     [SPRITES.bunny.casting, SPRITES.duo],
     [SPRITES.hug, SPRITES.bunny.cheering],
   ],
+  science: [
+    [SPRITES.bunny.casting, SPRITES.hellen.idle],
+    [SPRITES.dawn.cheering, SPRITES.bunny.idle],
+    [SPRITES.duo, SPRITES.bunny.cheering],
+  ],
   english: [
     [SPRITES.lost, SPRITES.bunny.idle],
     [SPRITES.hellen.casting, SPRITES.dawn.idle],

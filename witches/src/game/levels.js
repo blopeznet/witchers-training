@@ -5,10 +5,15 @@ const background = (file) => `${import.meta.env.BASE_URL}assets/backgrounds/${fi
 // Lámina de reserva, por si falta el archivo de algún mundo.
 const FALLBACK = background('bg_level1_forest')
 
-function world(id, file) {
+function world(id, file, spare) {
   const entry = { id, background: background(file) }
   const probe = new Image()
-  probe.onerror = () => (entry.background = FALLBACK)
+  const reserve = spare ? background(spare) : FALLBACK
+  probe.onerror = () => {
+    // Primero la lámina de reserva del mundo; si tampoco está, la común.
+    probe.onerror = () => (entry.background = FALLBACK)
+    entry.background = probe.src = reserve
+  }
   probe.src = entry.background
   return entry
 }
@@ -38,6 +43,17 @@ export const WORLDS = {
     world('london', 'bg_level18_london'),
     world('garden', 'bg_level19_garden'),
     world('cloudshire', 'bg_level21_cloudshire'),
+  ],
+  // Si se añade una lámina bg_science_*.jpeg se usa; si no, la de reserva.
+  science: [
+    world('gorge', 'bg_science_river', 'bg_level15_river'),
+    world('meadow', 'bg_science_meadow', 'bg_level13_aqueduct'),
+    world('cliffs', 'bg_science_cliffs', 'bg_level14_canyon'),
+    world('oakwood', 'bg_science_oakwood', 'bg_level12_forest'),
+    world('pond', 'bg_science_pond', 'bg_level6_swap'),
+    world('peaks', 'bg_science_peaks', 'bg_level4_mountains'),
+    world('keep', 'bg_science_keep', 'bg_level20_castle'),
+    world('shore', 'bg_science_shore', 'bg_level3_sea'),
   ],
 }
 
@@ -176,17 +192,76 @@ export const LEVELS = {
     { goal: 5, length: 3, pads: 6, kinds: ['same', 'back'], hide: true },
     { goal: 5, length: 4, pads: 8, kinds: ['same', 'back'], hide: true },
   ],
+  // Mundo de Conocimiento del Medio. goal: rondas · kinds: variantes que se alternan
+  // options: respuestas · items: fichas a repartir · steps: pasos a ordenar · size: símbolos en el mapa
+  route: [
+    { goal: 4, options: 3, steps: 3, kinds: ['clue', 'life'] },
+    { goal: 4, options: 3, steps: 3, kinds: ['clue', 'life', 'course'] },
+    { goal: 5, options: 4, steps: 4, kinds: ['clue', 'life', 'course'] },
+    { goal: 5, options: 4, steps: 5, kinds: ['clue', 'life', 'course'] },
+    { goal: 6, options: 6, steps: 5, kinds: ['clue', 'life', 'course'] },
+  ],
+  atlas: [
+    { goal: 4, options: 3, size: 3, kinds: ['symbol', 'find'] },
+    { goal: 5, options: 3, size: 4, kinds: ['symbol', 'find', 'land'] },
+    { goal: 5, options: 4, size: 4, kinds: ['find', 'put', 'land'] },
+    { goal: 6, options: 4, size: 5, kinds: ['symbol', 'find', 'put', 'land'] },
+    { goal: 6, options: 6, size: 6, kinds: ['find', 'put', 'land'] },
+  ],
+  fauna: [
+    { goal: 3, items: 4, kinds: ['spine', 'born'] },
+    { goal: 3, items: 5, kinds: ['born', 'group'] },
+    { goal: 3, items: 6, kinds: ['group', 'diet'] },
+    { goal: 4, items: 6, kinds: ['group', 'diet', 'spine'] },
+    { goal: 4, items: 8, kinds: ['group', 'diet', 'spine', 'born'] },
+  ],
+  herbarium: [
+    { goal: 4, options: 3, items: 4, kinds: ['crop', 'size'] },
+    { goal: 4, options: 3, items: 5, kinds: ['crop', 'part', 'size'] },
+    { goal: 5, options: 4, items: 5, kinds: ['part', 'size', 'leaf'] },
+    { goal: 5, options: 4, items: 6, kinds: ['crop', 'part', 'size', 'leaf'] },
+    { goal: 6, options: 6, items: 7, kinds: ['crop', 'part', 'size', 'leaf'] },
+  ],
+  water: [
+    { goal: 3, options: 3, items: 4, kinds: ['state', 'cycle'] },
+    { goal: 4, options: 3, items: 5, kinds: ['state', 'cycle', 'change'] },
+    { goal: 4, options: 4, items: 5, kinds: ['state', 'cycle', 'change'] },
+    { goal: 5, options: 4, items: 6, kinds: ['state', 'cycle', 'change'] },
+    { goal: 6, options: 4, items: 7, kinds: ['state', 'cycle', 'change'] },
+  ],
+  chains: [
+    { goal: 3, options: 3, items: 4, kinds: ['chain', 'eats'] },
+    { goal: 4, options: 3, items: 5, kinds: ['chain', 'eats'] },
+    { goal: 4, options: 4, items: 5, kinds: ['chain', 'eats', 'role'] },
+    { goal: 5, options: 4, items: 6, kinds: ['chain', 'eats', 'role'] },
+    { goal: 6, options: 4, items: 8, kinds: ['chain', 'eats', 'role'] },
+  ],
+  time: [
+    { goal: 4, options: 3, items: 4, steps: 3, kinds: ['when', 'line'] },
+    { goal: 4, options: 3, items: 5, steps: 3, kinds: ['when', 'line', 'sort'] },
+    { goal: 5, options: 4, items: 5, steps: 4, kinds: ['when', 'line', 'sort'] },
+    { goal: 5, options: 4, items: 6, steps: 5, kinds: ['when', 'line', 'sort'] },
+    { goal: 6, options: 5, items: 7, steps: 5, kinds: ['when', 'line', 'sort'] },
+  ],
+  seasons: [
+    { goal: 4, options: 2, items: 4, kinds: ['which', 'now'] },
+    { goal: 4, options: 3, items: 5, kinds: ['which', 'now', 'sort'] },
+    { goal: 5, options: 4, items: 5, kinds: ['which', 'now', 'sort'] },
+    { goal: 5, options: 4, items: 6, kinds: ['which', 'now', 'sort'] },
+    { goal: 6, options: 4, items: 8, kinds: ['which', 'now', 'sort'] },
+  ],
 }
 
 export const MODES = Object.keys(LEVELS)
 
-// Las dos asignaturas. El progreso va por modo, así que cada una lleva el suyo.
+// Las tres asignaturas. El progreso va por modo, así que cada una lleva el suyo.
 export const SUBJECTS = {
   math: ['towers', 'bridge', 'cauldron', 'chest', 'constellations', 'balance', 'scroll', 'express'],
   english: ['shelf', 'bus', 'clouds', 'weather', 'hollow', 'sounds', 'family', 'simon'],
+  science: ['route', 'atlas', 'fauna', 'herbarium', 'water', 'chains', 'time', 'seasons'],
 }
 
-export const subjectOf = (mode) => (SUBJECTS.english.includes(mode) ? 'english' : 'math')
+export const subjectOf = (mode) => Object.keys(SUBJECTS).find((id) => SUBJECTS[id].includes(mode)) ?? 'math'
 
 // Un mundo distinto para cada nivel.
 export const dealWorlds = (subject = 'math') => shuffle([...WORLDS[subject]]).slice(0, LEVEL_COUNT)

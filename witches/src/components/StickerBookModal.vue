@@ -22,7 +22,7 @@ const count = computed(() => STICKERS.filter((s) => has(s.id)).length)
 
       <p class="note info" aria-live="polite">
         <template v-if="!selected">{{ messages().albumHelp }}</template>
-        <template v-else-if="has(selected.id)">{{ messages().stickers[selected.id] }}</template>
+        <template v-else-if="has(selected.id)">{{ messages().stickers[selected.name ?? selected.id] }}</template>
         <template v-else>🔒 {{ messages().hintsFor[selected.id] ?? messages().hints[selected.category] }}</template>
       </p>
 
@@ -36,7 +36,7 @@ const count = computed(() => STICKERS.filter((s) => has(s.id)).length)
             :key="item.id"
             type="button"
             :class="{ locked: !has(item.id), chosen: selected?.id === item.id }"
-            :aria-label="has(item.id) ? messages().stickers[item.id] : messages().locked"
+            :aria-label="has(item.id) ? messages().stickers[item.name ?? item.id] : messages().locked"
             @click="selected = item"
           >
             <Sprite :sprite="item.sprite" />

@@ -19,7 +19,7 @@ No test runner or linter is configured. The repository root is the parent of `wi
 
 UI is in Spanish and English: every visible string goes in `witches/src/game/i18n.js`, in both languages.
 
-Implemented: splash and story, hub, two subjects with 8 games of 5 levels each: maths (`components/modes`, `components/activities`) and English (`components/english`), chosen in `WorldSelect.vue`, each with its own intro story, sticker album, local profiles with a photo editor, result screen with share image, settings, progress in `localStorage`. Not implemented: audio (sound effects were removed: too heavy on phones).
+Implemented: splash and story, hub, three subjects with 8 games of 5 levels each: maths (`components/modes`, `components/activities`), English (`components/english`) and science (`components/science`, rounds in `game/science.js`, bilingual `{ es, en }`), chosen in `WorldSelect.vue`, each with its own intro story, sticker album, local profiles with a photo editor, result screen with share image, settings, progress in `localStorage`. Not implemented: audio (sound effects were removed: too heavy on phones).
 
 ## Architecture (`witches/src/`)
 

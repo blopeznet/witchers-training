@@ -20,7 +20,7 @@ defineEmits(['repeat', 'next', 'menu', 'album'])
 
 const ACTIVITIES = ['constellations', 'balance', 'scroll', 'express']
 // En Modo Cuento las actividades no hablan de tiempos.
-const timed = computed(() => (!ACTIVITIES.includes(props.mode) && subjectOf(props.mode) !== 'english') || !settings.story)
+const timed = computed(() => (!ACTIVITIES.includes(props.mode) && subjectOf(props.mode) === 'math') || !settings.story)
 const name = computed(() => messages().worlds[props.level.id])
 const hasNext = computed(() => props.level.number < LEVEL_COUNT)
 const heading = computed(() => (props.mode === 'towers' && !hasNext.value ? messages().home : messages().cleared))

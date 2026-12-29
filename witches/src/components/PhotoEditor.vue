@@ -27,7 +27,7 @@ let strokes = []
 let items = []
 const history = ref([])
 let base = null
-let sheet = null
+const sheets = {}
 const cuts = new Map()
 let drag = null
 let stroke = null
@@ -66,7 +66,7 @@ function draw(outline = true) {
     ctx.stroke()
   }
   for (const item of items) {
-    if (!cuts.has(item.sprite)) cuts.set(item.sprite, tinted(sheet, item.sprite))
+    if (!cuts.has(item.sprite)) cuts.set(item.sprite, tinted(sheets[item.sprite.sheet], item.sprite))
     ctx.drawImage(cuts.get(item.sprite), ...box(item))
   }
   if (outline && selected.value) {
@@ -231,7 +231,10 @@ function share() {
 }
 
 onMounted(async () => {
-  sheet = await loadImage(SHEETS.stickers)
+  // Cada pegatina sale de su hoja; si falta una, las demás siguen.
+  await Promise.all(
+    ['stickers', 'nature', 'english'].map(async (id) => (sheets[id] = await loadImage(SHEETS[id]).catch(() => null))),
+  )
   await setBase(profile.value.photo || BACKGROUND)
 })
 onBeforeUnmount(() => {
@@ -306,7 +309,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="row">
-          <button v-for="item in owned" :key="item.id" type="button" class="tool big" :aria-label="messages().stickers[item.id]" @click="add(item)">
+          <button v-for="item in owned" :key="item.id" type="button" class="tool big" :aria-label="messages().stickers[item.name ?? item.id]" @click="add(item)">
             <Sprite :sprite="item.sprite" />
           </button>
           <p v-if="!owned.length">{{ messages().noStickers }}</p>

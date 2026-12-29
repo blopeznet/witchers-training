@@ -11,12 +11,17 @@ const MESSAGES = {
       intro: [
         'Hellen, una brujita de 8 años, practicaba un hechizo nuevo junto a su hermanita Dawn...',
         '¡PUF! El hechizo salió mal. Las dos, y su conejo mágico de peluche, aparecieron en un mundo desconocido.',
-        'El mapa mágico tiene dos mundos: Matemáticas e Inglés. Podéis entrar y volver a cualquiera siempre que queráis.',
+        'El mapa mágico tiene tres mundos: Matemáticas, Inglés y Conocimiento del Medio. Podéis entrar y volver a cualquiera siempre que queráis.',
       ],
       math: [
         'Para volver a casa hay que recorrer el mapa mágico. En las Torres Mágicas, ¡cada multiplicación correcta añade un piso!',
         'En el Puente de Burbujas, el número que falta os lleva a la otra orilla. En el Caldero de Pociones, mezclad ingredientes hasta lograr la cifra exacta.',
         'Y el Cofre del Guardián solo se abre tocando los múltiplos correctos. Cada lugar tiene cinco niveles, con reinos y retos nuevos en cada partida. ¡A jugar!',
+      ],
+      science: [
+        'El conejo mágico olisquea el aire: huele a río y a encina. El hechizo os ha dejado en un valle que ha perdido su memoria.',
+        'Los animales, las plantas, el agua y hasta las estaciones se han mezclado. Observad, leed las pistas y ponedlo todo en su sitio.',
+        'Cada lugar recuperado enciende una huella del camino a casa. ¡A explorar!',
       ],
       english: [
         'Una nube con olor a té os lleva a un pueblo donde los hechizos solo funcionan en inglés.',
@@ -25,7 +30,7 @@ const MESSAGES = {
       ],
     },
     worldsTitle: 'Mundos',
-    subjects: { math: 'Mundo de las Matemáticas', english: 'Mundo del Inglés' },
+    subjects: { math: 'Mundo de las Matemáticas', english: 'Mundo del Inglés', science: 'Conocimiento del Medio' },
     translate: '¿Qué dice?',
     rounds: (n) => `${n} rondas`,
     chapter: 'Capítulo',
@@ -114,7 +119,7 @@ const MESSAGES = {
     photoError: 'No se puede abrir esa imagen.',
     storageFull: 'No queda sitio para guardar la foto.',
     notSaved: 'El navegador no deja guardar: el progreso se perderá al cerrar.',
-    categories: { hats: 'Sombreros', wands: 'Varitas', bunnies: 'Conejos', fairies: 'Hadas', animals: 'Animales del monte', critters: 'Alas y charcas', plants: 'Plantas', places: 'Lugares', teatime: 'La hora del té', london: 'Paseo inglés' },
+    categories: { hats: 'Sombreros', wands: 'Varitas', bunnies: 'Conejos', fairies: 'Hadas', animals: 'Animales del monte', critters: 'Alas y charcas', plants: 'Plantas', places: 'Lugares', teatime: 'La hora del té', london: 'Paseo inglés', fauna: 'Fauna del valle', wildlife: 'Vida del río y el aire', flora: 'Herbario', heritage: 'Lugares del reino' },
     hints: {
       animals: 'Abre cofres o juega a las actividades de Matemáticas.',
       critters: 'Abre cofres o juega a las actividades de Matemáticas.',
@@ -122,6 +127,10 @@ const MESSAGES = {
       places: 'Consigue 3 estrellas en mundos nuevos de Matemáticas.',
       teatime: 'Supera niveles del Mundo del Inglés.',
       london: 'Supera niveles del Mundo del Inglés.',
+      fauna: 'Supera niveles de Conocimiento del Medio.',
+      wildlife: 'Supera niveles de Conocimiento del Medio.',
+      flora: 'Supera niveles de Conocimiento del Medio.',
+      heritage: 'Supera niveles de Conocimiento del Medio.',
       hats: 'Supera un nivel de las Torres sin fallar.',
       wands: 'Haz todas las pociones del Caldero sin estropear ninguna.',
       bunnies: 'Abre cofres nuevos o juega a las actividades mágicas.',
@@ -146,6 +155,8 @@ const MESSAGES = {
     },
     multiples: 'Múltiplos de',
     modes: {
+      route: 'Ruta del Río', atlas: 'Mapa de Reinos', fauna: 'Cofre del Bosque', herbarium: 'Herbario Vivo',
+      water: 'Ciclo del Agua', chains: 'Cadenas del Valle', time: 'Viajeros del Tiempo', seasons: 'Estaciones del Páramo',
       shelf: 'Estante del Té',
       bus: 'Paradas del Autobús',
       clouds: 'Parejas en las Nubes',
@@ -164,6 +175,8 @@ const MESSAGES = {
       express: 'Caldero Express',
     },
     about: {
+      route: 'El río y sus paradas', atlas: 'Mapas y relieve', fauna: 'Clasificar animales', herbarium: 'Plantas y cultivos',
+      water: 'Etapas y estados', chains: 'Quién come a quién', time: 'Épocas e historia', seasons: 'Clima y cambios',
       shelf: 'Comida y cantidades',
       bus: 'Lugares y posiciones',
       clouds: 'Vocabulario',
@@ -182,6 +195,8 @@ const MESSAGES = {
       express: 'Múltiplos en movimiento',
     },
     worlds: {
+      gorge: 'Las Hoces del Río', meadow: 'La Vega del Acueducto', cliffs: 'Los Cortados', oakwood: 'El Encinar',
+      pond: 'La Charca de las Ranas', peaks: 'La Sierra Alta', keep: 'La Atalaya', shore: 'La Costa Lejana',
       redrocks: 'Los Montes Rojos',
       aqueduct: 'El Gran Acueducto',
       canyon: 'El Cañón de las Águilas',
@@ -214,12 +229,17 @@ const MESSAGES = {
       intro: [
         'Hellen, an 8-year-old witch, was practising a new spell with her little sister Dawn...',
         'POOF! The spell went wrong. The two of them, and their magic plush bunny, landed in an unknown world.',
-        'The magic map has two worlds: Maths and English. You can visit and revisit either one whenever you like.',
+        'The magic map has three worlds: Maths, English and Natural and Social Science. You can visit and revisit any of them whenever you like.',
       ],
       math: [
         'To get home they must travel the magic map. In the Magic Towers, each right answer adds a floor!',
         'On the Bubble Bridge, the missing number takes you across. In the Potion Cauldron, mix ingredients until you hit the exact total.',
         "And the Guardian's Chest only opens if you tap the right multiples. Every place has five levels, with new realms and challenges every time. Let's play!",
+      ],
+      science: [
+        'The magic bunny sniffs the air: river and oak. The spell has left you in a valley that has lost its memory.',
+        'Animals, plants, water and even the seasons are all mixed up. Look closely, read the clues and put everything back.',
+        'Each place you restore lights up a footprint on the way home. Let’s explore!',
       ],
       english: [
         'A tea-scented cloud carries you to a village where spells only work in English.',
@@ -228,7 +248,7 @@ const MESSAGES = {
       ],
     },
     worldsTitle: 'Worlds',
-    subjects: { math: 'Maths World', english: 'English World' },
+    subjects: { math: 'Maths World', english: 'English World', science: 'Science World' },
     translate: 'What does it say?',
     rounds: (n) => `${n} rounds`,
     chapter: 'Chapter',
@@ -317,7 +337,7 @@ const MESSAGES = {
     photoError: 'That image cannot be opened.',
     storageFull: 'No room left to save the photo.',
     notSaved: 'The browser cannot save: progress will be lost on closing.',
-    categories: { hats: 'Hats', wands: 'Wands', bunnies: 'Bunnies', fairies: 'Fairies', animals: 'Woodland animals', critters: 'Wings and ponds', plants: 'Plants', places: 'Places', teatime: 'Tea time', london: 'English stroll' },
+    categories: { hats: 'Hats', wands: 'Wands', bunnies: 'Bunnies', fairies: 'Fairies', animals: 'Woodland animals', critters: 'Wings and ponds', plants: 'Plants', places: 'Places', teatime: 'Tea time', london: 'English stroll', fauna: 'Valley wildlife', wildlife: 'River and sky life', flora: 'Herbarium', heritage: 'Places of the realm' },
     hints: {
       animals: 'Open chests or play the Maths activities.',
       critters: 'Open chests or play the Maths activities.',
@@ -325,6 +345,10 @@ const MESSAGES = {
       places: 'Get 3 stars in new Maths worlds.',
       teatime: 'Clear English World levels.',
       london: 'Clear English World levels.',
+      fauna: 'Clear Science World levels.',
+      wildlife: 'Clear Science World levels.',
+      flora: 'Clear Science World levels.',
+      heritage: 'Clear Science World levels.',
       hats: 'Clear a Towers level without mistakes.',
       wands: 'Brew every Cauldron potion without spoiling one.',
       bunnies: 'Open new chests or play the magic activities.',
@@ -349,6 +373,8 @@ const MESSAGES = {
     },
     multiples: 'Multiples of',
     modes: {
+      route: 'River Route', atlas: 'Realm Map', fauna: 'Forest Chest', herbarium: 'Living Herbarium',
+      water: 'Water Cycle', chains: 'Valley Chains', time: 'Time Travellers', seasons: 'Moorland Seasons',
       shelf: 'Tea Shelf',
       bus: 'Bus Stops',
       clouds: 'Cloud Pairs',
@@ -367,6 +393,8 @@ const MESSAGES = {
       express: 'Express Cauldron',
     },
     about: {
+      route: 'The river and its stops', atlas: 'Maps and landforms', fauna: 'Sorting animals', herbarium: 'Plants and crops',
+      water: 'Stages and states', chains: 'Who eats whom', time: 'Ages and history', seasons: 'Weather and changes',
       shelf: 'Food and numbers',
       bus: 'Places and positions',
       clouds: 'Vocabulary',
@@ -385,6 +413,8 @@ const MESSAGES = {
       express: 'Falling multiples',
     },
     worlds: {
+      gorge: 'The River Gorges', meadow: 'The Aqueduct Meadows', cliffs: 'The Cliffs', oakwood: 'The Oak Wood',
+      pond: 'The Frog Pond', peaks: 'The High Range', keep: 'The Watchtower', shore: 'The Far Coast',
       redrocks: 'The Red Hills',
       aqueduct: 'The Great Aqueduct',
       canyon: 'Eagle Canyon',

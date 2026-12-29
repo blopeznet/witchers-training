@@ -12,6 +12,7 @@ defineEmits(['select', 'settings', 'worlds', 'story', 'album', 'profile'])
 const ICONS = {
   towers: '🏰', bridge: '🫧', cauldron: '🧪', chest: '🧰', constellations: '✨', balance: '⚖️', scroll: '📜', express: '🍄',
   shelf: '🫖', bus: '🚌', clouds: '☁️', weather: '🌦️', hollow: '🪶', sounds: '🔤', family: '👪', simon: '🪄',
+  route: '🛶', atlas: '🗺️', fauna: '🦔', herbarium: '🌿', water: '💧', chains: '🔗', time: '⏳', seasons: '🍂',
 }
 const modes = SUBJECTS[props.subject]
 const stickers = stickersOf(props.subject)
