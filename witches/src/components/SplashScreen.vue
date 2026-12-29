@@ -1,19 +1,32 @@
 <script setup>
+import { computed } from 'vue'
 import { LANGUAGES, locale, messages, setLocale } from '../game/i18n'
 import { progress } from '../game/progress'
 import { BACKGROUND, SPRITES } from '../game/sprites'
 import Sprite from './Sprite.vue'
 
+const props = defineProps({ tale: { type: String, default: 'intro' } })
 const emit = defineEmits(['start'])
 
 // Los dibujos de cada página; el texto está en game/i18n.js.
-const STORY = [
-  [SPRITES.hellen.casting, SPRITES.dawn.idle],
-  [SPRITES.lost, SPRITES.smoke, SPRITES.dawn.hurt],
-  [SPRITES.bunny.casting, SPRITES.duo],
-  [SPRITES.hellen.casting, SPRITES.bunny.idle, SPRITES.dawn.cheering],
-  [SPRITES.hug, SPRITES.bunny.cheering],
-]
+const STORIES = {
+  intro: [
+    [SPRITES.hellen.casting, SPRITES.dawn.idle],
+    [SPRITES.lost, SPRITES.smoke, SPRITES.dawn.hurt],
+    [SPRITES.bunny.casting, SPRITES.duo],
+  ],
+  math: [
+    [SPRITES.hellen.casting, SPRITES.bunny.idle, SPRITES.dawn.cheering],
+    [SPRITES.bunny.casting, SPRITES.duo],
+    [SPRITES.hug, SPRITES.bunny.cheering],
+  ],
+  english: [
+    [SPRITES.lost, SPRITES.bunny.idle],
+    [SPRITES.hellen.casting, SPRITES.dawn.idle],
+    [SPRITES.duo, SPRITES.bunny.cheering],
+  ],
+}
+const pages = computed(() => STORIES[props.tale])
 
 // -1 es la portada
 const page = defineModel('page', { type: Number, required: true })
@@ -21,7 +34,7 @@ const page = defineModel('page', { type: Number, required: true })
 function next() {
   // La historia solo sale sola la primera vez; luego se repite desde los ajustes.
   if (page.value < 0 && progress.storySeen) emit('start')
-  else if (page.value === STORY.length - 1) emit('start')
+  else if (page.value === pages.value.length - 1) emit('start')
   else page.value++
 }
 </script>
@@ -53,12 +66,12 @@ function next() {
 
     <template v-else>
       <div class="plate art cast" :style="{ backgroundImage: `url(${BACKGROUND})` }">
-        <Sprite v-for="(sprite, i) in STORY[page]" :key="`${page}-${i}`" :sprite="sprite" />
+        <Sprite v-for="(sprite, i) in pages[page]" :key="`${page}-${i}`" :sprite="sprite" />
       </div>
-      <p class="note story" aria-live="polite">{{ messages().story[page] }}</p>
+      <p class="note story" aria-live="polite">{{ messages().tales[tale][page] }}</p>
       <div class="actions">
         <button class="book wide" type="button" @click="next">
-          {{ page === STORY.length - 1 ? messages().play : messages().next }}
+          {{ page === pages.length - 1 ? messages().play : messages().next }}
         </button>
         <button class="book wide" aria-pressed="false" type="button" @click="emit('start')">{{ messages().skip }}</button>
       </div>

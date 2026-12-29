@@ -23,11 +23,11 @@ const cleanMode = (data) => ({
   records: Array.from({ length: LEVEL_COUNT }, (_, i) => cleanRecord(data?.records?.[i])),
 })
 
-// Fallos por operación: { '4x3': 2 }
-const cleanMissed = (data) =>
+// Fallos por operación ({ '4x3': 2 }) o por palabra inglesa ({ ship: 1 }).
+const cleanMissed = (data, key = /^\d+x\d+$/) =>
   Object.fromEntries(
     Object.entries(data && typeof data === 'object' ? data : {}).filter(
-      ([op, times]) => /^\d+x\d+$/.test(op) && number(times) > 0,
+      ([op, times]) => key.test(op) && number(times) > 0,
     ),
   )
 
@@ -40,6 +40,9 @@ const clean = (data) => ({
   realms: strings(data?.realms),
   chestDay: typeof data?.chestDay === 'string' ? data.chestDay : '',
   missedOps: cleanMissed(data?.missedOps),
+  missedWords: cleanMissed(data?.missedWords, /^[a-z]+$/),
+  // Asignaturas cuya historia ya se ha visto.
+  tales: strings(data?.tales),
   // Último día (AAAA-MM-DD) en que se completó un nivel.
   dailyStamp: typeof data?.dailyStamp === 'string' ? data.dailyStamp : '',
   modes: Object.fromEntries(MODES.map((mode) => [mode, cleanMode(data?.modes?.[mode])])),
@@ -95,6 +98,16 @@ export function record(mode, level, result) {
 export function missOp(a, b) {
   const op = `${a}x${b}`
   progress.missedOps[op] = (progress.missedOps[op] ?? 0) + 1
+}
+
+export function missWord(word) {
+  progress.missedWords[word] = (progress.missedWords[word] ?? 0) + 1
+}
+
+// Acertada después: deja de repasarse poco a poco.
+export function learnWord(word) {
+  if (progress.missedWords[word] > 1) progress.missedWords[word]--
+  else delete progress.missedWords[word]
 }
 
 export const resetProgress = () => Object.assign(progress, clean(null))

@@ -1,21 +1,45 @@
 // 5 niveles de dificultad por modo. El mundo (fondo y ambiente) se sortea aparte en cada partida.
 import { shuffle } from './questions'
 
-const world = (id, file) => ({ id, background: `${import.meta.env.BASE_URL}assets/backgrounds/${file}.jpeg` })
+const background = (file) => `${import.meta.env.BASE_URL}assets/backgrounds/${file}.jpeg`
+// Lámina de reserva, por si falta el archivo de algún mundo.
+const FALLBACK = background('bg_level1_forest')
 
-export const WORLDS = [
-  world('forest', 'bg_level1_forest'),
-  world('candy', 'bg_level2_gummies'),
-  world('sea', 'bg_level3_sea'),
-  world('crystal', 'bg_level4_mountains'),
-  world('clouds', 'bg_level5_cloud'),
-  world('swamp', 'bg_level6_swap'),
-  world('desert', 'bg_level7_desert'),
-  world('library', 'bg_level8_library'),
-  world('volcano', 'bg_level9_volcano'),
-  world('clocks', 'bg_level10_stars'),
-  world('rainbow', 'bg_level11_final'),
-]
+function world(id, file) {
+  const entry = { id, background: background(file) }
+  const probe = new Image()
+  probe.onerror = () => (entry.background = FALLBACK)
+  probe.src = entry.background
+  return entry
+}
+
+export const WORLDS = {
+  math: [
+    world('forest', 'bg_level1_forest'),
+    world('candy', 'bg_level2_gummies'),
+    world('sea', 'bg_level3_sea'),
+    world('crystal', 'bg_level4_mountains'),
+    world('clouds', 'bg_level5_cloud'),
+    world('swamp', 'bg_level6_swap'),
+    world('desert', 'bg_level7_desert'),
+    world('library', 'bg_level8_library'),
+    world('volcano', 'bg_level9_volcano'),
+    world('clocks', 'bg_level10_stars'),
+    world('rainbow', 'bg_level11_final'),
+    world('redrocks', 'bg_level12_forest'),
+    world('aqueduct', 'bg_level13_aqueduct'),
+    world('canyon', 'bg_level14_canyon'),
+    world('river', 'bg_level15_river'),
+    world('castle', 'bg_level20_castle'),
+  ],
+  english: [
+    world('village', 'bg_level16_village'),
+    world('bigben', 'bg_level17_bigben'),
+    world('london', 'bg_level18_london'),
+    world('garden', 'bg_level19_garden'),
+    world('cloudshire', 'bg_level21_cloudshire'),
+  ],
+}
 
 export const LEVEL_COUNT = 5
 const ALL = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -88,12 +112,84 @@ export const LEVELS = {
     { tables: [7, 8], goal: 7, fall: 7 },
     { tables: [3, 4, 5, 6, 7, 8, 9], label: '3–9', goal: 8, fall: 7 },
   ],
+  // Mundo del Inglés. goal: rondas
+  // slots: objetos en el estante · items: cosas por pedido
+  shelf: [
+    { goal: 4, slots: 6, items: 1 },
+    { goal: 4, slots: 6, items: 2 },
+    { goal: 5, slots: 9, items: 2 },
+    { goal: 5, slots: 9, items: 3 },
+    { goal: 6, slots: 12, items: 3 },
+  ],
+  // stops: paradas · kinds: tipos de consigna
+  bus: [
+    { goal: 4, stops: 3, kinds: ['name'] },
+    { goal: 5, stops: 4, kinds: ['name', 'clue'] },
+    { goal: 5, stops: 4, kinds: ['clue', 'order'] },
+    { goal: 6, stops: 5, kinds: ['clue', 'order', 'next'] },
+    { goal: 6, stops: 6, kinds: ['clue', 'order', 'next', 'between'] },
+  ],
+  // goal: tableros · pairs: parejas · memory: boca abajo
+  clouds: [
+    { goal: 2, pairs: 3, memory: false },
+    { goal: 2, pairs: 4, memory: false },
+    { goal: 2, pairs: 4, memory: true },
+    { goal: 2, pairs: 5, memory: true },
+    { goal: 3, pairs: 6, memory: true },
+  ],
+  // conditions: cuántos tiempos a la vez · slots: prendas
+  weather: [
+    { goal: 4, conditions: 1, slots: 4, kinds: ['need'] },
+    { goal: 4, conditions: 1, slots: 6, kinds: ['need', 'named'] },
+    { goal: 5, conditions: 2, slots: 6, kinds: ['need', 'named'] },
+    { goal: 5, conditions: 2, slots: 8, kinds: ['need', 'named', 'odd'] },
+    { goal: 6, conditions: 2, slots: 9, kinds: ['need', 'named', 'odd'] },
+  ],
+  // tier: dificultad de las frases · options: palabras a elegir
+  hollow: [
+    { goal: 4, tier: 1, options: 3, kinds: ['gap'] },
+    { goal: 5, tier: 1, options: 4, kinds: ['gap'] },
+    { goal: 5, tier: 2, options: 4, kinds: ['gap', 'order'] },
+    { goal: 6, tier: 2, options: 5, kinds: ['gap', 'order'] },
+    { goal: 6, tier: 3, options: 5, kinds: ['gap', 'order'] },
+  ],
+  sounds: [
+    { goal: 4, sounds: ['sh', 'ch'], kinds: ['find', 'missing'] },
+    { goal: 5, sounds: ['sh', 'ch', 'th'], kinds: ['find', 'missing'] },
+    { goal: 5, sounds: ['sh', 'ch', 'th', 'ee'], kinds: ['find', 'missing', 'build'] },
+    { goal: 6, sounds: ['th', 'ee', 'oo'], kinds: ['find', 'missing', 'build'] },
+    { goal: 6, sounds: ['sh', 'ch', 'th', 'ee', 'oo', 'ai'], kinds: ['find', 'missing', 'build'] },
+  ],
+  // people: candidatos
+  family: [
+    { goal: 5, people: 4, kinds: ['who'] },
+    { goal: 5, people: 6, kinds: ['who', 'height'] },
+    { goal: 6, people: 6, kinds: ['who', 'height', 'riddle'] },
+    { goal: 7, people: 8, kinds: ['height', 'riddle'] },
+    { goal: 8, people: 8, kinds: ['who', 'height', 'riddle'] },
+  ],
+  // length: pasos de la primera secuencia · pads: botones · hide: botones sin dibujo
+  simon: [
+    { goal: 4, length: 2, pads: 4, kinds: ['same'] },
+    { goal: 4, length: 3, pads: 4, kinds: ['same'] },
+    { goal: 5, length: 3, pads: 6, kinds: ['same', 'back'] },
+    { goal: 5, length: 3, pads: 6, kinds: ['same', 'back'], hide: true },
+    { goal: 5, length: 4, pads: 8, kinds: ['same', 'back'], hide: true },
+  ],
 }
 
 export const MODES = Object.keys(LEVELS)
 
+// Las dos asignaturas. El progreso va por modo, así que cada una lleva el suyo.
+export const SUBJECTS = {
+  math: ['towers', 'bridge', 'cauldron', 'chest', 'constellations', 'balance', 'scroll', 'express'],
+  english: ['shelf', 'bus', 'clouds', 'weather', 'hollow', 'sounds', 'family', 'simon'],
+}
+
+export const subjectOf = (mode) => (SUBJECTS.english.includes(mode) ? 'english' : 'math')
+
 // Un mundo distinto para cada nivel.
-export const dealWorlds = () => shuffle([...WORLDS]).slice(0, LEVEL_COUNT)
+export const dealWorlds = (subject = 'math') => shuffle([...WORLDS[subject]]).slice(0, LEVEL_COUNT)
 
 export function buildLevel(mode, number, world) {
   const level = LEVELS[mode][number - 1]

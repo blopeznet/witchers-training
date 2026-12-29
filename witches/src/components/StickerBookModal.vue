@@ -2,12 +2,11 @@
 import { computed, ref } from 'vue'
 import { messages } from '../game/i18n'
 import { progress } from '../game/progress'
-import { STICKERS } from '../game/stickers'
+import { CATEGORIES, STICKERS } from '../game/stickers'
 import Sprite from './Sprite.vue'
 
 defineEmits(['close'])
 
-const CATEGORIES = ['hats', 'wands', 'bunnies', 'fairies']
 const selected = ref(null)
 const has = (id) => progress.stickers.includes(id)
 const count = computed(() => STICKERS.filter((s) => has(s.id)).length)
@@ -27,7 +26,9 @@ const count = computed(() => STICKERS.filter((s) => has(s.id)).length)
         <template v-else>🔒 {{ messages().hintsFor[selected.id] ?? messages().hints[selected.category] }}</template>
       </p>
 
-      <template v-for="category in CATEGORIES" :key="category">
+      <template v-for="(categories, subject) in CATEGORIES" :key="subject">
+      <h2 class="title">{{ messages().subjects[subject] }}</h2>
+      <template v-for="category in categories" :key="category">
         <h3>{{ messages().categories[category] }}</h3>
         <div class="grid">
           <button
@@ -41,6 +42,7 @@ const count = computed(() => STICKERS.filter((s) => has(s.id)).length)
             <Sprite :sprite="item.sprite" />
           </button>
         </div>
+      </template>
       </template>
     </section>
   </div>

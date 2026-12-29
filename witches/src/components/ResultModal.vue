@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { formatTime } from '../composables/useSession'
 import { messages } from '../game/i18n'
-import { LEVEL_COUNT } from '../game/levels'
+import { LEVEL_COUNT, subjectOf } from '../game/levels'
 import { profile } from '../game/profiles'
 import { settings } from '../game/settings'
 import { shareResult } from '../game/share'
@@ -20,7 +20,7 @@ defineEmits(['repeat', 'next', 'menu', 'album'])
 
 const ACTIVITIES = ['constellations', 'balance', 'scroll', 'express']
 // En Modo Cuento las actividades no hablan de tiempos.
-const timed = computed(() => !ACTIVITIES.includes(props.mode) || !settings.story)
+const timed = computed(() => (!ACTIVITIES.includes(props.mode) && subjectOf(props.mode) !== 'english') || !settings.story)
 const name = computed(() => messages().worlds[props.level.id])
 const hasNext = computed(() => props.level.number < LEVEL_COUNT)
 const heading = computed(() => (props.mode === 'towers' && !hasNext.value ? messages().home : messages().cleared))

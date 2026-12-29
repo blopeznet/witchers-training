@@ -508,6 +508,12 @@ const SCENES = {
   },
 }
 
+// Los mundos nuevos toman el ambiente de uno parecido.
+const ALIAS = {
+  redrocks: 'forest', aqueduct: 'desert', canyon: 'desert', river: 'swamp', castle: 'clouds',
+  village: 'forest', bigben: 'clocks', london: 'rainbow', garden: 'forest', cloudshire: 'clouds',
+}
+
 export function createScenery(id, glow) {
-  return SCENES[id](glow)
+  return (SCENES[id] ?? SCENES[ALIAS[id]] ?? SCENES.forest)(glow)
 }

@@ -6,6 +6,8 @@ export const SHEETS = {
   ui: `${import.meta.env.BASE_URL}assets/ui/ui_pack.png`,
   hud: `${import.meta.env.BASE_URL}assets/sprites/sprites_activities_hud.png`,
   stickers: `${import.meta.env.BASE_URL}assets/sprites/sprites_stickers.png`,
+  nature: `${import.meta.env.BASE_URL}assets/sprites/sprites_stickers_nature.png`,
+  english: `${import.meta.env.BASE_URL}assets/sprites/sprites_stickers_english.png`,
   ingredients: `${import.meta.env.BASE_URL}assets/sprites/sprites_ingredients.png`,
   obstacles: `${import.meta.env.BASE_URL}assets/sprites/sprites_obstacles_states.png`,
 }

@@ -1,23 +1,20 @@
 <script setup>
 import { COVERS } from '../game/covers'
 import { messages } from '../game/i18n'
-import { LEVEL_COUNT } from '../game/levels'
+import { LEVEL_COUNT, SUBJECTS } from '../game/levels'
 import { profile } from '../game/profiles'
 import { progress, saveFailed } from '../game/progress'
-import { STICKERS } from '../game/stickers'
+import { stickersOf } from '../game/stickers'
 
-defineEmits(['select', 'settings', 'cover', 'album', 'profile'])
+const props = defineProps({ subject: { type: String, required: true } })
+defineEmits(['select', 'settings', 'worlds', 'story', 'album', 'profile'])
 
-const MODES = [
-  { id: 'towers', icon: '🏰' },
-  { id: 'bridge', icon: '🫧' },
-  { id: 'cauldron', icon: '🧪' },
-  { id: 'chest', icon: '🧰' },
-  { id: 'constellations', icon: '✨' },
-  { id: 'balance', icon: '⚖️' },
-  { id: 'scroll', icon: '📜' },
-  { id: 'express', icon: '🍄' },
-]
+const ICONS = {
+  towers: '🏰', bridge: '🫧', cauldron: '🧪', chest: '🧰', constellations: '✨', balance: '⚖️', scroll: '📜', express: '🍄',
+  shelf: '🫖', bus: '🚌', clouds: '☁️', weather: '🌦️', hollow: '🪶', sounds: '🔤', family: '👪', simon: '🪄',
+}
+const modes = SUBJECTS[props.subject]
+const stickers = stickersOf(props.subject)
 
 function summary(id) {
   const stars = progress.modes[id].records.reduce((sum, r) => sum + (r?.stars ?? 0), 0)
@@ -28,8 +25,8 @@ function summary(id) {
 <template>
   <section class="screen hub">
     <div class="bar">
-      <button class="ribbon" type="button" :aria-label="messages().cover" @click="$emit('cover')">↩</button>
-      <h1 class="title">{{ messages().map }}</h1>
+      <button class="ribbon" type="button" :aria-label="messages().worldsTitle" @click="$emit('worlds')">↩</button>
+      <h1 class="title">{{ messages().subjects[subject] }}</h1>
       <button class="ribbon" type="button" :aria-label="messages().settings" @click="$emit('settings')">⚙️</button>
     </div>
     <p v-if="saveFailed" class="note warning" role="alert">{{ messages().notSaved }}</p>
@@ -40,21 +37,22 @@ function summary(id) {
         {{ profile.name || messages().profile }}
       </button>
       <button type="button" class="book" :aria-label="messages().album" @click="$emit('album')">
-        📖 {{ STICKERS.filter((s) => progress.stickers.includes(s.id)).length }}/{{ STICKERS.length }}
+        📖 {{ stickers.filter((s) => progress.stickers.includes(s.id)).length }}/{{ stickers.length }}
       </button>
     </div>
     <button
-      v-for="(mode, i) in MODES"
-      :key="mode.id"
+      v-for="(id, i) in modes"
+      :key="id"
       type="button"
       class="book card"
       :style="{ '--cover': COVERS[i % COVERS.length] }"
-      @click="$emit('select', mode.id)"
+      @click="$emit('select', id)"
     >
-      <span class="icon" aria-hidden="true">{{ mode.icon }}</span>
-      <span class="name">{{ messages().modes[mode.id] }}<small>{{ messages().about[mode.id] }}</small></span>
-      <span class="stars">{{ summary(mode.id) }}</span>
+      <span class="icon" aria-hidden="true">{{ ICONS[id] }}</span>
+      <span class="name">{{ messages().modes[id] }}<small>{{ messages().about[id] }}</small></span>
+      <span class="stars">{{ summary(id) }}</span>
     </button>
+    <button type="button" class="book again" @click="$emit('story')">{{ messages().replayStory }}</button>
   </section>
 </template>
 
@@ -69,7 +67,8 @@ function summary(id) {
 
 .bar,
 .warning,
-.mine {
+.mine,
+.again {
   grid-column: 1 / -1;
 }
 

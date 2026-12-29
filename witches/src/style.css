@@ -268,3 +268,54 @@ main {
 .calm .pop {
   display: none;
 }
+
+/* Fichas del Mundo del Inglés: libros pequeños con dibujo y palabra. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+  gap: 10px 8px;
+  width: min(440px, 100%);
+  padding: 0 6px 6px 0;
+}
+
+.book.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 62px;
+  padding: 6px 0 6px 10px;
+  font-size: 7.5px;
+  overflow-wrap: anywhere;
+}
+
+.tile i {
+  font-style: normal;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.book.right {
+  outline: 4px solid #ffd54a;
+  filter: brightness(1.2);
+}
+
+.book.wrong {
+  animation: shake 0.4s;
+  filter: grayscale(0.8);
+}
+
+.book.beacon {
+  outline: 4px dashed #2b6fb0;
+}
+
+.banner {
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 3px double #a9772f;
+  background: #fbeacbee;
+  font-size: 13px;
+  line-height: 1.8;
+}

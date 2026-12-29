@@ -1,7 +1,7 @@
 <script setup>
 import { COVERS } from '../game/covers'
 import { messages } from '../game/i18n'
-import { buildLevel, ROMAN } from '../game/levels'
+import { buildLevel, ROMAN, subjectOf } from '../game/levels'
 import { progress } from '../game/progress'
 
 const props = defineProps({
@@ -14,6 +14,7 @@ defineEmits(['select', 'menu'])
 const levels = props.worlds.map((world, i) => buildLevel(props.mode, i + 1, world))
 
 function goal(level) {
+  if (subjectOf(props.mode) === 'english') return messages().rounds(level.goal)
   if (props.mode === 'cauldron') return messages().upTo(level.max)
   return `${props.mode === 'chest' ? messages().multiples : messages().tables} ${level.label}`
 }

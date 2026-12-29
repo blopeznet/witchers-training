@@ -1,7 +1,7 @@
 {
   "name": "Witchers Training",
   "short_name": "Witchers",
-  "description": "Aprende las tablas de multiplicar construyendo torres mágicas.",
+  "description": "Aprende matemáticas e inglés con juegos mágicos.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

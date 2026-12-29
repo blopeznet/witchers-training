@@ -10,6 +10,15 @@ import BridgeMode from './components/modes/BridgeMode.vue'
 import CauldronMode from './components/modes/CauldronMode.vue'
 import ChestMode from './components/modes/ChestMode.vue'
 import TowerMode from './components/modes/TowerMode.vue'
+import BusStops from './components/english/BusStops.vue'
+import CloudPairs from './components/english/CloudPairs.vue'
+import FamilyTower from './components/english/FamilyTower.vue'
+import HollowScroll from './components/english/HollowScroll.vue'
+import SimonEcho from './components/english/SimonEcho.vue'
+import SoundCauldron from './components/english/SoundCauldron.vue'
+import TeaShelf from './components/english/TeaShelf.vue'
+import WeatherSpell from './components/english/WeatherSpell.vue'
+import WorldSelect from './components/WorldSelect.vue'
 import PhotoEditor from './components/PhotoEditor.vue'
 import ProfileScreen from './components/ProfileScreen.vue'
 import ResultModal from './components/ResultModal.vue'
@@ -18,7 +27,7 @@ import SettingsScreen from './components/SettingsScreen.vue'
 import SplashScreen from './components/SplashScreen.vue'
 import StickerBookModal from './components/StickerBookModal.vue'
 import { backInGame, useBackButton } from './game/backButton'
-import { buildLevel, dealWorlds, WORLDS } from './game/levels'
+import { buildLevel, dealWorlds, subjectOf, WORLDS } from './game/levels'
 import { progress, record } from './game/progress'
 import { pick } from './game/questions'
 import { rewards } from './game/stickers'
@@ -32,12 +41,23 @@ const VIEWS = {
   balance: PotionBalanceActivity,
   scroll: GoblinScrollActivity,
   express: ExpressCauldronActivity,
+  shelf: TeaShelf,
+  bus: BusStops,
+  clouds: CloudPairs,
+  weather: WeatherSpell,
+  hollow: HollowScroll,
+  sounds: SoundCauldron,
+  family: FamilyTower,
+  simon: SimonEcho,
 }
 
-// splash | hub | levels | settings | profile | photo | play | result
+// splash | worlds | hub | levels | settings | profile | photo | play | result
 const screen = ref('splash')
 // Página de la historia; -1 es la portada.
 const page = ref(-1)
+// Historia que se cuenta: la de llegada o la de una asignatura.
+const tale = ref('intro')
+const subject = ref('math')
 const mode = ref('towers')
 const number = ref(1)
 // Mundo de cada nivel, sorteado al entrar en un modo.
@@ -56,13 +76,16 @@ function go(name) {
 }
 
 // Cuántas veces se puede ir atrás desde aquí.
-const DEPTH = { hub: 1, levels: 2, settings: 2, profile: 2, photo: 3, play: 3, result: 3 }
-const depth = computed(() => (screen.value === 'splash' ? page.value + 1 : DEPTH[screen.value]) + (album.value ? 1 : 0))
+const DEPTH = { worlds: 1, hub: 2, levels: 3, settings: 3, profile: 3, photo: 4, play: 4, result: 4 }
+const depth = computed(() => (screen.value === 'splash' ? page.value + (tale.value === 'intro' ? 1 : 2) : DEPTH[screen.value]) + (album.value ? 1 : 0))
 
 useBackButton(depth, () => {
   if (album.value) album.value = false
-  else if (screen.value === 'splash') page.value--
-  else if (screen.value === 'hub') cover()
+  else if (screen.value === 'splash') {
+    if (tale.value !== 'intro' && page.value === 0) go('worlds')
+    else page.value--
+  } else if (screen.value === 'worlds') cover()
+  else if (screen.value === 'hub') go('worlds')
   else if (screen.value === 'photo') go('profile')
   else if (screen.value === 'play') backInGame.value++
   else go('hub')
@@ -70,7 +93,7 @@ useBackButton(depth, () => {
 
 function select(id) {
   mode.value = id
-  worlds.value = dealWorlds()
+  worlds.value = dealWorlds(subject.value)
   go('levels')
 }
 
@@ -81,8 +104,9 @@ function play(n) {
 
 // Repetir estrena mundo; las preguntas ya salen nuevas.
 function repeat() {
-  const fresh = pick(WORLDS.filter((w) => !worlds.value.some((used) => used.id === w.id)))
-  worlds.value = worlds.value.map((w, i) => (i === number.value - 1 ? fresh : w))
+  // En Inglés solo hay cinco láminas: entonces el nivel conserva la suya.
+  const fresh = pick(WORLDS[subjectOf(mode.value)].filter((w) => !worlds.value.some((used) => used.id === w.id)))
+  if (fresh) worlds.value = worlds.value.map((w, i) => (i === number.value - 1 ? fresh : w))
   go('play')
 }
 
@@ -94,21 +118,38 @@ function onClear(value) {
 }
 
 function enter() {
+  if (tale.value !== 'intro') return go('hub')
   progress.storySeen = true
-  go('hub')
+  go('worlds')
 }
 
 function cover(storyPage = -1) {
+  tale.value = 'intro'
   page.value = storyPage
   go('splash')
+}
+
+function story() {
+  tale.value = subject.value
+  page.value = 0
+  go('splash')
+}
+
+// La primera vez, cada asignatura cuenta su historia.
+function visitSubject(id) {
+  subject.value = id
+  if (progress.tales.includes(id)) return go('hub')
+  progress.tales.push(id)
+  story()
 }
 </script>
 
 <template>
   <main>
     <Transition name="leaf">
-      <SplashScreen v-if="screen === 'splash'" :key="leaf" v-model:page="page" @start="enter" />
-      <HubSelector v-else-if="screen === 'hub'" :key="leaf" @select="select" @settings="go('settings')" @cover="cover()" @album="album = true" @profile="go('profile')" />
+      <SplashScreen v-if="screen === 'splash'" :key="leaf" v-model:page="page" :tale="tale" @start="enter" />
+      <WorldSelect v-else-if="screen === 'worlds'" :key="leaf" @select="visitSubject" @cover="cover()" />
+      <HubSelector v-else-if="screen === 'hub'" :key="leaf" @select="select" :subject="subject" @worlds="go('worlds')" @story="story" @settings="go('settings')" @album="album = true" @profile="go('profile')" />
       <ProfileScreen v-else-if="screen === 'profile'" :key="leaf" @menu="go('hub')" @photo="go('photo')" @album="album = true" />
       <PhotoEditor v-else-if="screen === 'photo'" :key="leaf" @back="go('profile')" />
       <SettingsScreen v-else-if="screen === 'settings'" :key="leaf" @menu="go('hub')" @story="cover(0)" />

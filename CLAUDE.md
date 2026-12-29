@@ -19,13 +19,14 @@ No test runner or linter is configured. The repository root is the parent of `wi
 
 UI is in Spanish and English: every visible string goes in `witches/src/game/i18n.js`, in both languages.
 
-Implemented: splash and story, hub, 8 games (4 modes in `components/modes`, 4 activities in `components/activities`) with 5 levels each, sticker album, local profiles with a photo editor, result screen with share image, settings, progress in `localStorage`. Not implemented: audio (sound effects were removed: too heavy on phones).
+Implemented: splash and story, hub, two subjects with 8 games of 5 levels each: maths (`components/modes`, `components/activities`) and English (`components/english`), chosen in `WorldSelect.vue`, each with its own intro story, sticker album, local profiles with a photo editor, result screen with share image, settings, progress in `localStorage`. Not implemented: audio (sound effects were removed: too heavy on phones).
 
 ## Architecture (`witches/src/`)
 
-- `App.vue` switches screens with a ref (splash, hub, towers, play, result, settings); no router or store.
+- `App.vue` switches screens with a ref (splash, worlds, hub, towers, play, result, settings); no router or store.
 - `components/modes/*.vue` and `components/activities/*.vue` are the games. Each gets clock, score, combo and pausable timers from `composables/useSession.js` (use `after()`, not `setTimeout`, so the back-to-map confirmation pauses the game) and emits `clear` / `menu`. `GameHeader.vue` is their shared HUD.
-- `game/levels.js` holds the 5 difficulty levels of each mode and the 11 worlds. Worlds are dealt at random per visit and are independent of difficulty.
+- `game/levels.js` holds `SUBJECTS`, the 5 difficulty levels of each mode and the background worlds of each subject (with a fallback image if a file is missing). Worlds are dealt at random per visit and are independent of difficulty.
+- English games share `composables/useQuiz.js` (random bags, failed-word review) and `components/english/EnglishShell.vue`; content is in `game/vocab.js` (UI strings stay in `i18n.js`). Instructions are always written: never rely on audio.
 - `SceneLayer.vue` puts the world scenery and spark bursts over a minigame; `game/fly.js` flies an element to a target.
 - `game/questions.js` generates all maths: tower deck (repeats a failed question 3 later), missing factor, potion, seal.
 - `game/progress.js` and `game/settings.js` persist to `localStorage` through `game/storage.js`; loaded data is validated. Progress also holds `stickers`, `missedOps` and `dailyStamp`; setting `story` (default on) hides the clock in the activities.
@@ -51,7 +52,8 @@ Assets are under `witches/public/assets/` (served from `/assets/`):
 | Characters (Hellen, Dawn, magic rabbit; 4x4 grid) | `sprites/characters_main.png` |
 | Effects (smoke, sparks, projectiles, extra poses) | `sprites/characters_extra_vfx.png` |
 | Tiles (tower blocks, mushrooms, props, portals) | `sprites/tiles_and_props.png` |
+| Stickers (maths nature, English) | `sprites/sprites_stickers_nature.png`, `sprites/sprites_stickers_english.png` |
 | UI | `ui/ui_pack.png` |
 | Backgrounds, one per world | `backgrounds/bg_level*.jpeg` |
 
-The four PNG sheets are 1024x1024 with an alpha channel; the backgrounds are JPEG.
+The PNG sheets are 1024x1024 with an alpha channel; the backgrounds are JPEG.
