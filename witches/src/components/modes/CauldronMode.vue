@@ -129,7 +129,7 @@ function add(item, event) {
     <div class="brewery" :style="{ '--potion-color': color }">
       <Sprite class="idle" :sprite="state === 'spoiled' ? SPRITES.dawn.hurt : SPRITES.dawn.idle" />
       <div ref="pot" :key="used.length" class="pot" :class="{ plop: used.length, spoil: state === 'spoiled', glow: state === 'brewed' }">
-        <span v-for="n in 5" :key="n" class="steam" :style="{ left: `${10 + n * 14}%`, animationDelay: `${n * -0.55}s` }"></span>
+        <span v-for="n in 2" :key="n" class="steam" :style="{ left: `${n * 28}%`, animationDelay: `${n * -1.4}s` }"></span>
         <svg viewBox="0 0 120 112" role="img" :aria-label="String(value)">
           <g class="fire">
             <path v-for="n in 5" :key="n" :d="`M${8 + n * 18} 110 q-10 -10 0 -24 q10 14 0 24`" :fill="n % 2 ? '#ff8a3d' : '#ffd54a'" :style="{ animationDelay: `${n * -0.17}s` }" />
@@ -249,8 +249,7 @@ svg {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--potion-color);
-  filter: blur(4px);
+  background: radial-gradient(var(--potion-color), #0000 70%);
   opacity: 0;
   pointer-events: none;
   animation: steam 2.8s ease-out infinite;
@@ -267,7 +266,6 @@ svg {
 
 @keyframes shine {
   to {
-    filter: drop-shadow(0 0 16px #ffd54a) brightness(1.25);
     transform: scale(1.08);
   }
 }

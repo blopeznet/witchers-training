@@ -59,7 +59,7 @@ function choose(option) {
 
     <div class="plate stage" :style="{ backgroundImage: `url(${level.background})` }">
       <div class="river">
-        <b v-for="n in 14" :key="n" class="fizz" :style="{ left: `${(n * 37) % 92}%`, '--size': `${6 + (n % 4) * 4}px`, animationDuration: `${3 + (n % 5)}s`, animationDelay: `${n * -0.7}s` }"></b>
+        <b v-for="n in 5" :key="n" class="fizz" :style="{ left: `${(n * 37) % 92}%`, '--size': `${6 + (n % 4) * 4}px`, animationDuration: `${3 + (n % 5)}s`, animationDelay: `${n * -0.7}s` }"></b>
         <i v-for="n in GOAL" :key="n" class="stone" :class="{ solid: n <= jumps }" :style="{ bottom: `${(n / GOAL) * 72}%` }"></i>
       </div>
       <span class="goal" aria-hidden="true">🌈</span>
@@ -106,7 +106,6 @@ function choose(option) {
     repeating-linear-gradient(175deg, #fff0 0 18px, #fff3 22px, #fff0 28px 40px),
     linear-gradient(#4aa8d8aa, #2b6fb0cc);
   background-size: 100% 200px, 100% 100%;
-  animation: flow 4s linear infinite;
 }
 
 .stone {
@@ -174,12 +173,6 @@ function choose(option) {
 
 .leap {
   animation: leap 0.6s ease-out;
-}
-
-@keyframes flow {
-  to {
-    background-position: 0 200px, 0 0;
-  }
 }
 
 @keyframes rise {

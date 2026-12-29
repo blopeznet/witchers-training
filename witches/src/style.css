@@ -16,11 +16,10 @@ body {
 }
 
 main {
-  /* La hoja que sale y la que entra comparten celda. */
+  /* La pantalla que sale y la que entra comparten celda. */
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  perspective: 1800px;
   overflow: clip;
   min-height: 100dvh;
   padding: 14px;
@@ -233,28 +232,25 @@ main {
   line-height: 1.8;
 }
 
-/* Pasar página: la hoja que sale gira sobre el lomo y descubre la siguiente. */
+/* Cambio de pantalla: solo opacidad y desplazamiento, barato en el móvil. */
 .leaf-leave-active {
-  z-index: 2;
-  transform-origin: left center;
-  backface-visibility: hidden;
   pointer-events: none;
-  transition:
-    transform 0.9s cubic-bezier(0.5, 0, 0.4, 1),
-    filter 0.9s;
-}
-
-.leaf-leave-to {
-  transform: rotateY(-115deg);
-  filter: brightness(0.6);
+  transition: opacity 0.12s;
 }
 
 .leaf-enter-active {
-  transition: filter 0.9s;
+  transition:
+    opacity 0.2s,
+    transform 0.2s ease-out;
+}
+
+.leaf-enter-from,
+.leaf-leave-to {
+  opacity: 0;
 }
 
 .leaf-enter-from {
-  filter: brightness(0.55);
+  transform: translateY(12px);
 }
 
 /* Ajuste "Efectos" apagado (por defecto, si el sistema pide menos movimiento). */

@@ -134,7 +134,15 @@ function drawDebris(ctx, t) {
   ctx.globalAlpha = 1
 }
 
+// 30 fps bastan para el ambiente y alivian el móvil.
+let drawn = 0
+
 function render(now) {
+  if (now - drawn < 32) {
+    frame = requestAnimationFrame(render)
+    return
+  }
+  drawn = now
   resize()
   const ctx = canvas.value.getContext('2d')
   ctx.imageSmoothingEnabled = false
@@ -287,8 +295,6 @@ canvas {
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
-  /* Tono de tinta antigua para que parezca un grabado coloreado. */
-  filter: sepia(0.3) saturate(1.1) contrast(1.05);
 }
 
 figcaption {

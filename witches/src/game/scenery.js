@@ -8,7 +8,7 @@ const wrap = (value, size) => ((value % size) + size) % size
 
 // Posiciones relativas (0..1) para que aguanten cualquier tamaño de lienzo.
 const scatter = (count) =>
-  Array.from({ length: count }, () => ({
+  Array.from({ length: Math.ceil(count / 2) }, () => ({
     x: Math.random(),
     y: Math.random(),
     r: rand(0.4, 1),

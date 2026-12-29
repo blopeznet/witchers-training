@@ -12,7 +12,15 @@ const effects = createEffects()
 const scenery = createScenery(props.world, (...args) => effects.glow(canvas.value.getContext('2d'), ...args))
 let frame = 0
 
+// 30 fps bastan para el ambiente y alivian el móvil.
+let drawn = 0
+
 function render(now) {
+  if (now - drawn < 32) {
+    frame = requestAnimationFrame(render)
+    return
+  }
+  drawn = now
   const { clientWidth: width, clientHeight: height } = canvas.value
   if (canvas.value.width !== width) canvas.value.width = width
   if (canvas.value.height !== height) canvas.value.height = height
